@@ -3,6 +3,7 @@ package bbs
 import (
 	"errors"
 	"fmt"
+
 	"github.com/consensys/gnark-crypto/ecc"
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
@@ -22,9 +23,3 @@ func (i *Implementation) MultiExponentiationG1(points []bls12381.G1Affine, scala
 	}
 	return *result, nil
 }
-
-// ================================================================
-// Encoding utilities
-
-// I2OSP converts an integer to an octet string of specified length
-// As defined in RFC 3447, Section 4.1

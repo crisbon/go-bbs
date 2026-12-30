@@ -8,6 +8,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// CoreSign computes a deterministic signature. See BBS spec section 3.6.1
 func (i *Implementation) CoreSign(sk fr.Element, pkBytes []byte, generators []bls12381.G1Affine, header []byte, messages []fr.Element, apiID []byte) ([]byte, error) {
 	if header == nil {
 		header = []byte{}
@@ -99,6 +100,7 @@ func (i *Implementation) CoreSign(sk fr.Element, pkBytes []byte, generators []bl
 	return i.SignatureToOctets(A, e)
 }
 
+// CoreVerify checks that a signature is valid. See BBS spec section 3.6.2
 func (i *Implementation) CoreVerify(pkBytes []byte, signature []byte, generators []bls12381.G1Affine, header []byte, messages []fr.Element, apiID []byte) (bool, error) {
 	if header == nil {
 		header = []byte{}

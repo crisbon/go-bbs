@@ -2,9 +2,11 @@ package bbs
 
 import (
 	"errors"
+
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// ProofFinalize finalizes the proof calculation. See BBS spec section 3.7.3
 func (i *Implementation) ProofFinalize(initRes *ProofInitRes, challenge fr.Element) ([]byte, error) {
 	if err := ValidateInitRes(initRes); err != nil {
 		return nil, err
@@ -64,5 +66,3 @@ func (i *Implementation) ProofFinalize(initRes *ProofInitRes, challenge fr.Eleme
 	// Step 7: return proof_to_octets(proof)
 	return i.ProofToOctets(proof)
 }
-
-// calculateRandomScalars generates the requested number of pseudo-random scalars. See BBS spec section 4.2.1

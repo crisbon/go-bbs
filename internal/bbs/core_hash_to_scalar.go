@@ -2,10 +2,16 @@ package bbs
 
 import (
 	"errors"
+
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 	"golang.org/x/crypto/sha3"
 )
 
+// ================================================================
+// Scalar representation utilities
+
+// ExpandMessageXOF implements expand_message_xof as defined in
+// RFC 9380, Section 5.3.3 for SHAKE-256
 func (i *Implementation) ExpandMessageXOF(msg []byte, dst []byte, lenInBytes int) []byte {
 	shake := sha3.NewShake256()
 
@@ -36,7 +42,6 @@ func (i *Implementation) ExpandMessageXOF(msg []byte, dst []byte, lenInBytes int
 // 2. scalar = OS2IP(uniform_bytes) mod r
 // 3. if scalar == 0, return INVALID
 // 4. return scalar
-
 func (i *Implementation) mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, error) {
 	var scalar fr.Element
 
@@ -56,16 +61,11 @@ func (i *Implementation) mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, 
 	return scalar, nil
 }
 
-// HashToScalarlar implements hash_to_scalar using map_to_scalar_as_hash
+// HashToScalar implements hash_to_scalar using map_to_scalar_as_hash
 // as specified in Section 6.2.1 (map_to_scalar: map_to_scalar_as_hash)
-
 func (i *Implementation) HashToScalar(msg []byte, dst []byte) (fr.Element, error) {
 	if dst == nil {
 		dst = append(append([]byte{}, i.ciphersuiteID...), []byte(H2S_ID)...)
 	}
 	return i.mapToScalarAsHash(msg, dst)
 }
-
-// MessagesToScalars maps a list of input messages as octet strings
-// to their respective scalar values, required by Sign, Verify, ProofGen,
-// and ProofVerify

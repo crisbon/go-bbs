@@ -3,9 +3,13 @@ package bbs
 import (
 	"crypto/rand"
 	"fmt"
-	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 	"math/big"
+
+	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
+
+// ================================================================
+// PRNG utilities
 
 func (i *Implementation) randomScalar() (fr.Element, error) {
 	var s fr.Element

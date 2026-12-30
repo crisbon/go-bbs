@@ -5,6 +5,7 @@ import (
 	"fmt"
 )
 
+// ProofGen creates a BBS proof with selective disclosure. See BBS spec section 3.5.3
 func (i *Implementation) ProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, messages [][]byte, disclosedIndexes []int) ([]byte, error) {
 	if header == nil {
 		header = []byte{}
@@ -50,8 +51,7 @@ func (i *Implementation) ProofGen(pkBytes []byte, signature []byte, header []byt
 	return proof, nil
 }
 
-// CoreProofGen computes a zero-knowledge proof-of-knowledge of a signature. See BBS spec section 3.6.3
-
+// ProofVerify validates a BBS proof. See BBS spec section 3.5.4
 func (i *Implementation) ProofVerify(pkBytes []byte, proof []byte, header []byte, ph []byte, disclosedMessages [][]byte, disclosedIndexes []int) (bool, error) {
 	if header == nil {
 		header = []byte{}
@@ -94,5 +94,3 @@ func (i *Implementation) ProofVerify(pkBytes []byte, proof []byte, header []byte
 
 	return valid, nil
 }
-
-// CoreProofVerify performs the core proof verification. See BBS spec section 3.6.4

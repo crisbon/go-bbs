@@ -4,6 +4,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// ProofChallengeCalculate computes the challenge scalar. See BBS spec section 3.7.5
 func (i *Implementation) ProofChallengeCalculate(initRes *ProofInitRes, ph []byte, apiID []byte) (fr.Element, error) {
 	if ph == nil {
 		ph = []byte{}
@@ -57,5 +58,3 @@ func (i *Implementation) ProofChallengeCalculate(initRes *ProofInitRes, ph []byt
 
 	return challenge, nil
 }
-
-// ProofFinalize finalizes the proof calculation. See BBS spec section 3.7.3

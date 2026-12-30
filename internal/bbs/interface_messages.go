@@ -3,10 +3,14 @@ package bbs
 import (
 	"errors"
 	"fmt"
-	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 	"math"
+
+	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// MessagesToScalars maps a list of input messages as octet strings
+// to their respective scalar values, required by Sign, Verify, ProofGen,
+// and ProofVerify
 func (i *Implementation) MessagesToScalars(messages [][]byte, apiID []byte) ([]fr.Element, error) {
 	if apiID == nil {
 		apiID = []byte{}
@@ -30,8 +34,3 @@ func (i *Implementation) MessagesToScalars(messages [][]byte, apiID []byte) ([]f
 
 	return scalars, nil
 }
-
-// ================================================================
-// Domain calculation utility
-
-// CalculateDomain computes the domain scalar as per BBS spec 4.2.3

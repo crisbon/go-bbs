@@ -4,9 +4,11 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// ProofToOctets encodes a proof to an octet string. See BBS spec section 4.2.5.4
 func (i *Implementation) ProofToOctets(proof []any) ([]byte, error) {
 	if len(proof) < 7 {
 		return nil, errors.New("INVALID: proof format")
@@ -16,6 +18,7 @@ func (i *Implementation) ProofToOctets(proof []any) ([]byte, error) {
 	return i.Serialize(proof...)
 }
 
+// OctetsToProof deserializes a proof from octets. See BBS spec section 4.2.4.5
 func (i *Implementation) OctetsToProof(proofOctets []byte) ([]interface{}, error) {
 	// Minimum length: 3 points + 4 scalars
 	minLen := 3*OCTET_POINT_LENGTH + 4*OCTET_SCALAR_LENGTH
@@ -66,6 +69,3 @@ func (i *Implementation) OctetsToProof(proofOctets []byte) ([]interface{}, error
 
 	return proof, nil
 }
-
-// verifyPairing checks the pairing equation: e(Abar, W) = e(Bbar, BP2)
-// where BP2 = -P2 (the negative of the G2 generator)

@@ -3,9 +3,11 @@ package bbs
 import (
 	"errors"
 	"fmt"
+
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// Sign returns a BBS signature from a secret key. See BBS spec section 3.5.1
 func (i *Implementation) Sign(sk fr.Element, pkBytes []byte, header []byte, messages [][]byte) ([]byte, error) {
 	if header == nil {
 		header = []byte{}
@@ -36,8 +38,7 @@ func (i *Implementation) Sign(sk fr.Element, pkBytes []byte, header []byte, mess
 	return i.CoreSign(sk, pkBytes, generators, header, messageScalars, apiID)
 }
 
-// CoreSign computes a deterministic signature. See BBS spec section 3.6.1
-
+// Verify validates a BBS signature. See BBS spec section 3.5.2
 func (i *Implementation) Verify(pkBytes []byte, signature []byte, header []byte, messages [][]byte) (bool, error) {
 	if header == nil {
 		header = []byte{}

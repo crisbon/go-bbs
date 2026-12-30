@@ -2,10 +2,12 @@ package bbs
 
 import (
 	"errors"
+
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// CoreProofGen computes a zero-knowledge proof-of-knowledge of a signature. See BBS spec section 3.6.3
 func (i *Implementation) CoreProofGen(pkBytes []byte, signature []byte, generators []bls12381.G1Affine, header []byte, ph []byte, messages []fr.Element, disclosedIndexes []int, apiID []byte) ([]byte, error) {
 	if header == nil {
 		header = []byte{}
@@ -50,8 +52,7 @@ func (i *Implementation) CoreProofGen(pkBytes []byte, signature []byte, generato
 	return proof, nil
 }
 
-// ProofInit initializes the proof generation. See BBS spec section 3.7.2
-
+// CoreProofVerify performs the core proof verification. See BBS spec section 3.6.4
 func (i *Implementation) CoreProofVerify(pkBytes []byte, proof []byte, generators []bls12381.G1Affine, header []byte, ph []byte, disclosedMessages []fr.Element, disclosedIndexes []int, apiID []byte) (bool, error) {
 	if header == nil {
 		header = []byte{}
@@ -118,8 +119,8 @@ func (i *Implementation) CoreProofVerify(pkBytes []byte, proof []byte, generator
 	return true, nil
 }
 
-// ProofVerifyInit initializes the proof verification. See BBS spec section 3.7.4
-
+// verifyPairing checks the pairing equation: e(Abar, W) = e(Bbar, BP2)
+// where BP2 = -P2 (the negative of the G2 generator)
 func (i *Implementation) verifyPairing(Abar bls12381.G1Affine, W bls12381.G2Affine, Bbar bls12381.G1Affine) (bool, error) {
 	// Calculate -P2
 	var negP2 bls12381.G2Affine

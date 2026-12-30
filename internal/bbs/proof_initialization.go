@@ -9,6 +9,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// ProofInit initializes the proof generation. See BBS spec section 3.7.2
 func (i *Implementation) ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, header []byte, messages []fr.Element, disclosedIndexes []int, apiID []byte) (*ProofInitRes, error) {
 	if header == nil {
 		header = []byte{}
@@ -184,5 +185,3 @@ func (i *Implementation) ProofInit(pkBytes []byte, signature []any, generators [
 	}
 	return result, nil
 }
-
-// ProofChallengeCalculate computes the challenge scalar. See BBS spec section 3.7.5

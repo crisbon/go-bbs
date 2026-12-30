@@ -8,6 +8,10 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
+// ================================================================
+// Domain calculation utility
+
+// CalculateDomain computes the domain scalar as per BBS spec 4.2.3
 func (i *Implementation) CalculateDomain(pk []byte, generators []bls12381.G1Affine, header []byte, apiID []byte) (fr.Element, error) {
 	if header == nil {
 		header = []byte{}
@@ -57,6 +61,3 @@ func (i *Implementation) CalculateDomain(pk []byte, generators []bls12381.G1Affi
 	// Step 5: return hash_to_scalar(dom_input, hash_to_scalar_dst)
 	return i.HashToScalar(domInput, HashToScalarlarDST)
 }
-
-// ================================================================
-// PRNG utilities

@@ -3,11 +3,13 @@ package bbs
 import (
 	"errors"
 	"fmt"
+	"math/big"
+
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	"math/big"
 )
 
+// ProofVerifyInit initializes the proof verification. See BBS spec section 3.7.4
 func (i *Implementation) ProofVerifyInit(pkBytes []byte, proof []interface{}, generators []bls12381.G1Affine, header []byte, disclosedMessages []fr.Element, disclosedIndexes []int, apiID []byte) (*ProofInitRes, error) {
 	if header == nil {
 		header = []byte{}
@@ -184,5 +186,3 @@ func (i *Implementation) ProofVerifyInit(pkBytes []byte, proof []interface{}, ge
 	}
 	return result, nil
 }
-
-// OctetsToProof deserializes a proof from octets. See BBS spec section 4.2.4.5
