@@ -63,7 +63,7 @@ func (i *Implementation) KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byt
 		keyInfo = []byte{}
 	}
 	if keyDst == nil {
-		keyDst = append(append([]byte{}, i.ciphersuiteID...), []byte(i.h2gHM2SID+i.keygenDstID)...)
+		keyDst = append(append([]byte{}, i.ciphersuite.ID()...), []byte(i.h2gHM2SID+i.keygenDstID)...)
 	}
 
 	// Step 3: derive_input = key_material || I2OSP(length(key_info), 2) || key_info
@@ -102,11 +102,12 @@ func (i *Implementation) SkToPk(sk fr.Element) ([]byte, error) {
 	var pk bls12381.G2Affine
 	var skBigInt big.Int
 	sk.BigInt(&skBigInt)
-	pk.ScalarMultiplication(&g2Aff, &skBigInt)
+	p2 := i.ciphersuite.BP2()
+	pk.ScalarMultiplication(&p2, &skBigInt)
 
 	if pk.IsInfinity() {
 		return nil, errors.New("INVALID: public key cannot be identity")
 	}
 
-	return i.PointToOctetsG2(pk), nil
+	return i.ciphersuite.PointToOctetsG2(pk), nil
 }

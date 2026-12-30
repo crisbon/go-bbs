@@ -43,28 +43,22 @@ func I2OSP(val int, length int) []byte {
 
 // PointToOctetsG1 converts a G1 point to octets using compression
 func (i *Implementation) PointToOctetsG1(p bls12381.G1Affine) []byte {
-	bytes := p.Bytes()
-	return bytes[:]
+	return i.ciphersuite.PointToOctetsG1(p)
 }
 
 // PointToOctetsG2 converts a G2 point to octets using compression
 func (i *Implementation) PointToOctetsG2(p bls12381.G2Affine) []byte {
-	bytes := p.Bytes()
-	return bytes[:]
+	return i.ciphersuite.PointToOctetsG2(p)
 }
 
 // OctetsToPointG1 converts octets to a G1 point
 func (i *Implementation) OctetsToPointG1(bytes []byte) (bls12381.G1Affine, error) {
-	var point bls12381.G1Affine
-	_, err := point.SetBytes(bytes)
-	return point, err
+	return i.ciphersuite.OctetsToPointG1(bytes)
 }
 
 // OctetsToPointG2 converts octets to a G2 point
 func (i *Implementation) OctetsToPointG2(bytes []byte) (bls12381.G2Affine, error) {
-	var point bls12381.G2Affine
-	_, err := point.SetBytes(bytes)
-	return point, err
+	return i.ciphersuite.OctetsToPointG2(bytes)
 }
 
 // OctetsToPublicKey decodes an octet string representing a public key,
@@ -112,9 +106,8 @@ func (i *Implementation) Serialize(inputArray ...interface{}) ([]byte, error) {
 			}
 			octetsResult = append(octetsResult, i.PointToOctetsG2(v)...)
 		case fr.Element:
-			// Use the fr.Element's native Bytes() method
-			bytes := v.Bytes() // Should be exactly 32 bytes
-			octetsResult = append(octetsResult, bytes[:]...)
+			encoded := v.Bytes()
+			octetsResult = append(octetsResult, encoded[:i.ciphersuite.OctetScalarLength()]...)
 		case []byte:
 			octetsResult = append(octetsResult, v...)
 		case string:
@@ -140,12 +133,12 @@ func (i *Implementation) SignatureToOctets(A bls12381.G1Affine, e fr.Element) ([
 
 // OctetsToSignature decodes an octet string to a signature (A, e) as per BBS spec 4.7.3
 func (i *Implementation) OctetsToSignature(signatureOctets []byte) (bls12381.G1Affine, fr.Element, error) {
-	expectedLen := i.octetPointLength + i.octetScalarLength // 48 + 32 = 80 bytes
+	expectedLen := i.ciphersuite.OctetPointLength() + i.ciphersuite.OctetScalarLength()
 	if len(signatureOctets) != expectedLen {
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: signature octet length")
 	}
 
-	A_octets := signatureOctets[:i.octetPointLength]
+	A_octets := signatureOctets[:i.ciphersuite.OctetPointLength()]
 	A, err := i.OctetsToPointG1(A_octets)
 	if err != nil {
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: cannot decode G1 point")
@@ -157,8 +150,8 @@ func (i *Implementation) OctetsToSignature(signatureOctets []byte) (bls12381.G1A
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: G1 point not in correct subgroup")
 	}
 
-	index := i.octetPointLength
-	endIndex := index + i.octetScalarLength
+	index := i.ciphersuite.OctetPointLength()
+	endIndex := index + i.ciphersuite.OctetScalarLength()
 	eBytes := signatureOctets[index:endIndex]
 	var e fr.Element
 	e.SetBytes(eBytes)

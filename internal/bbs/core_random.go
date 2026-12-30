@@ -1,7 +1,6 @@
 package bbs
 
 import (
-	"crypto/rand"
 	"fmt"
 	"math/big"
 
@@ -14,8 +13,7 @@ import (
 func (i *Implementation) randomScalar() (fr.Element, error) {
 	var s fr.Element
 
-	b := make([]byte, i.expandLen)
-	_, err := rand.Read(b)
+	b, err := i.ciphersuite.RandomBytes(i.ciphersuite.ExpandLength())
 	if err != nil {
 		return s, fmt.Errorf("failed to generate random bytes: %w", err)
 	}

@@ -4,6 +4,7 @@ package bbs
 
 import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
+	"github.com/crisbon/go-bbs/ciphersuite"
 	internalbbs "github.com/crisbon/go-bbs/internal/bbs"
 )
 
@@ -20,4 +21,9 @@ type BBS interface {
 // NewBBS returns the default BLS12-381-SHAKE-256 implementation.
 func NewBBS() BBS {
 	return internalbbs.New()
+}
+
+// NewBBSWithCiphersuite returns a BBS implementation using the supplied suite.
+func NewBBSWithCiphersuite(suite ciphersuite.Ciphersuite) BBS {
+	return internalbbs.NewWithCiphersuite(suite)
 }

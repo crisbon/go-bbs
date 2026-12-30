@@ -123,14 +123,16 @@ func (i *Implementation) CoreProofVerify(pkBytes []byte, proof []byte, generator
 // where BP2 = -P2 (the negative of the G2 generator)
 func (i *Implementation) verifyPairing(Abar bls12381.G1Affine, W bls12381.G2Affine, Bbar bls12381.G1Affine) (bool, error) {
 	// Calculate -P2
+	BP2 := i.ciphersuite.BP2()
 	var negP2 bls12381.G2Affine
-	negP2.Neg(&g2Aff)
+	negP2.Neg(&BP2)
 
-	pairing1, _ := bls12381.Pair([]bls12381.G1Affine{Abar, Bbar}, []bls12381.G2Affine{W, negP2})
+	pairing, err := i.ciphersuite.Pair([]bls12381.G1Affine{Abar, Bbar}, []bls12381.G2Affine{W, negP2})
+	if err != nil {
+		return false, err
+	}
 
-	// Check if the result equals the identity in GT
 	var identity bls12381.GT
 	identity.SetOne()
-
-	return pairing1.Equal(&identity), nil
+	return pairing.Equal(&identity), nil
 }

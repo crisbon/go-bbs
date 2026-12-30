@@ -1,20 +1,16 @@
 package bbs
 
 import (
-	"encoding/hex"
-
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
+
+	"github.com/crisbon/go-bbs/ciphersuite"
+	shake256 "github.com/crisbon/go-bbs/ciphersuite/bls12381_shake256"
 )
 
 // Implementation provides BBS operations for a configured ciphersuite and interface.
 type Implementation struct {
-	ciphersuiteID []byte
-	apiID         []byte
-
-	octetScalarLength int
-	octetPointLength  int
-	expandLen         int
-	p1Hex             string
+	ciphersuite ciphersuite.Ciphersuite
+	apiID       []byte
 
 	h2gHM2SID                string
 	h2SID                    string
@@ -28,13 +24,13 @@ type Implementation struct {
 
 // New returns the default BLS12-381-SHAKE-256 implementation.
 func New() *Implementation {
-	ciphersuiteID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_")
+	return NewWithCiphersuite(shake256.New())
+}
+
+// NewWithCiphersuite returns a BBS implementation using the supplied ciphersuite.
+func NewWithCiphersuite(suite ciphersuite.Ciphersuite) *Implementation {
 	implementation := &Implementation{
-		ciphersuiteID:            ciphersuiteID,
-		octetScalarLength:        32,
-		octetPointLength:         48,
-		expandLen:                48,
-		p1Hex:                    "8929dfbc7e6642c4ed9cba0856e493f8b9d7d5fcb0c31ef8fdcd34d50648a56c795e106e9eada6e0bda386b414150755",
+		ciphersuite:              suite,
 		h2gHM2SID:                "H2G_HM2S_",
 		h2SID:                    "H2S_",
 		keygenDstID:              "KEYGEN_DST_",
@@ -44,13 +40,10 @@ func New() *Implementation {
 		messageGeneratorSeedID:   "MESSAGE_GENERATOR_SEED",
 		mapMsgToScalarAsHashID:   "MAP_MSG_TO_SCALAR_AS_HASH_",
 	}
-	implementation.apiID = append(append([]byte{}, ciphersuiteID...), []byte(implementation.h2gHM2SID)...)
+	implementation.apiID = append(append([]byte{}, suite.ID()...), []byte(implementation.h2gHM2SID)...)
 	return implementation
 }
 
 func (i *Implementation) p1() bls12381.G1Affine {
-	p1Bytes, _ := hex.DecodeString(i.p1Hex)
-	var p1 bls12381.G1Affine
-	p1.SetBytes(p1Bytes)
-	return p1
+	return i.ciphersuite.P1()
 }

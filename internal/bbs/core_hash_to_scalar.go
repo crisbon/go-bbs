@@ -4,28 +4,15 @@ import (
 	"errors"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	"golang.org/x/crypto/sha3"
 )
 
 // ================================================================
 // Scalar representation utilities
 
-// ExpandMessageXOF implements expand_message_xof as defined in
-// RFC 9380, Section 5.3.3 for SHAKE-256
+// ExpandMessageXOF is retained as a compatibility wrapper for the default
+// interface and delegates expansion to the configured ciphersuite.
 func (i *Implementation) ExpandMessageXOF(msg []byte, dst []byte, lenInBytes int) []byte {
-	shake := sha3.NewShake256()
-
-	// Construct DST_prime = DST || I2OSP(len(DST), 1)
-	dstPrime := append(dst, byte(len(dst)))
-
-	// Input: msg || I2OSP(len_in_bytes, 2) || DST_prime
-	shake.Write(msg)
-	shake.Write(I2OSP(lenInBytes, 2))
-	shake.Write(dstPrime)
-
-	output := make([]byte, lenInBytes)
-	shake.Read(output)
-	return output
+	return i.ciphersuite.ExpandMessage(msg, dst, lenInBytes)
 }
 
 // mapToScalarAsHash implements map_to_scalar_as_hash from Section 4.3.1.1
@@ -46,7 +33,7 @@ func (i *Implementation) mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, 
 	var scalar fr.Element
 
 	// 1. uniform_bytes = expand_message(msg, dst, expand_len)
-	uniformBytes := i.ExpandMessageXOF(msg, dst, i.expandLen)
+	uniformBytes := i.ciphersuite.ExpandMessage(msg, dst, i.ciphersuite.ExpandLength())
 
 	// 2. scalar = OS2IP(uniform_bytes) mod r
 	// SetBytes interprets uniformBytes as big-endian integer and reduces mod r
@@ -65,7 +52,7 @@ func (i *Implementation) mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, 
 // as specified in Section 6.2.1 (map_to_scalar: map_to_scalar_as_hash)
 func (i *Implementation) HashToScalar(msg []byte, dst []byte) (fr.Element, error) {
 	if dst == nil {
-		dst = append(append([]byte{}, i.ciphersuiteID...), []byte(i.h2SID)...)
+		dst = append(append([]byte{}, i.ciphersuite.ID()...), []byte(i.h2SID)...)
 	}
 	return i.mapToScalarAsHash(msg, dst)
 }

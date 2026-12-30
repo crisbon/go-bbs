@@ -22,7 +22,7 @@ func (i *Implementation) CoreSign(sk fr.Element, pkBytes []byte, generators []bl
 	if sk.IsZero() {
 		return nil, errors.New("INVALID: secret key cannot be zero")
 	}
-	if len(pkBytes) != i.octetPointLength*2 {
+	if len(pkBytes) != i.ciphersuite.OctetPointLength()*2 {
 		return nil, errors.New("INVALID: public key length")
 	}
 
@@ -158,8 +158,9 @@ func (i *Implementation) CoreVerify(pkBytes []byte, signature []byte, generators
 	// We'll use the latter form which is mathematically equivalent and standard
 
 	var BP2ScalarMult bls12381.G2Jac
+	BP2 := i.ciphersuite.BP2()
 	BP2Jac := bls12381.G2Jac{}
-	BP2Jac.FromAffine(&g2Aff) // BP2 is the G2 generator
+	BP2Jac.FromAffine(&BP2) // BP2 is the ciphersuite G2 generator
 	BP2ScalarMult.ScalarMultiplication(&BP2Jac, e.BigInt(new(big.Int)))
 
 	// Compute W + BP2 * e
@@ -174,15 +175,15 @@ func (i *Implementation) CoreVerify(pkBytes []byte, signature []byte, generators
 
 	// Compute -BP2
 	var negBP2 bls12381.G2Affine
-	negBP2.Neg(&g2Aff)
+	negBP2.Neg(&BP2)
 
 	// Compute pairings: e(A, W + BP2 * e) * e(B, -BP2)
-	pairing1, err := bls12381.Pair([]bls12381.G1Affine{A}, []bls12381.G2Affine{WPlusBP2eAffine})
+	pairing1, err := i.ciphersuite.Pair([]bls12381.G1Affine{A}, []bls12381.G2Affine{WPlusBP2eAffine})
 	if err != nil {
 		return false, err
 	}
 
-	pairing2, err := bls12381.Pair([]bls12381.G1Affine{BAffine}, []bls12381.G2Affine{negBP2})
+	pairing2, err := i.ciphersuite.Pair([]bls12381.G1Affine{BAffine}, []bls12381.G2Affine{negBP2})
 	if err != nil {
 		return false, err
 	}

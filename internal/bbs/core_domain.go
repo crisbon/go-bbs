@@ -20,7 +20,7 @@ func (i *Implementation) CalculateDomain(pk []byte, generators []bls12381.G1Affi
 		apiID = []byte{}
 	}
 
-	if len(pk) != i.octetPointLength*2 {
+	if len(pk) != i.ciphersuite.OctetPointLength()*2 {
 		return fr.Element{}, errors.New("INVALID: public key length")
 	}
 
