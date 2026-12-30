@@ -4,7 +4,7 @@ package bbs
 
 import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	"github.com/crisbon/go-bbs/ciphersuite"
+	"github.com/crisbon/go-bbs/internal/bbs/ciphersuite"
 	internalbbs "github.com/crisbon/go-bbs/internal/bbs"
 )
 

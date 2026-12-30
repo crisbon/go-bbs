@@ -3,8 +3,8 @@ package bbs
 import (
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 
-	"github.com/crisbon/go-bbs/ciphersuite"
-	shake256 "github.com/crisbon/go-bbs/ciphersuite/bls12381_shake256"
+	"github.com/crisbon/go-bbs/internal/bbs/ciphersuite"
+	shake256 "github.com/crisbon/go-bbs/internal/bbs/ciphersuite/bls12381_shake256"
 )
 
 // Implementation provides BBS operations for a configured ciphersuite and interface.

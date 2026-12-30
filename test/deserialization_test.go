@@ -6,7 +6,7 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	shake256 "github.com/crisbon/go-bbs/ciphersuite/bls12381_shake256"
+	shake256 "github.com/crisbon/go-bbs/internal/bbs/ciphersuite/bls12381_shake256"
 	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/require"
 )
