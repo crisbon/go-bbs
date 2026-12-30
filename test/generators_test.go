@@ -22,7 +22,7 @@ func TestP1FixedPoint(t *testing.T) {
 	assert.Equal(t, expected, actual, "Generated P1 fixed point does not match expected value")
 
 	// Get cached P1
-	p1Cached := implementation.GetP1()
+	p1Cached := suite.P1()
 	actual = implementation.PointToOctetsG1(p1Cached)
 	assert.Equal(t, expected, actual, "Cached P1 fixed point does not match expected value")
 }

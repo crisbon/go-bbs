@@ -27,11 +27,6 @@ func (i *Implementation) CreateP1() (bls12381.G1Affine, error) {
 	return p1, nil
 }
 
-// More efficient, cached version.
-func (i *Implementation) GetP1() bls12381.G1Affine {
-	return i.ciphersuite.P1()
-}
-
 func (i *Implementation) CreateGenerators(count uint64, apiID []byte) ([]bls12381.G1Affine, error) {
 	if apiID == nil {
 		apiID = []byte{}

@@ -28,7 +28,7 @@ func seededRandomScalars(seed []byte, dst []byte, count int) ([]fr.Element, erro
 		return nil, errors.New("INVALID: count * expand_len > 65535")
 	}
 
-	v := implementation.ExpandMessageXOF(seed, dst, outLen)
+	v := suite.ExpandMessage(seed, dst, outLen)
 
 	scalars := make([]fr.Element, count)
 	for i := 0; i < count; i++ {
@@ -216,7 +216,7 @@ func testProofInit(pkBytes []byte, A bls12381.G1Affine, e fr.Element, generators
 
 	// B = P1 + Q_1 * domain + H_1 * msg_1 + ... + H_L * msg_L
 	var B bls12381.G1Jac
-	P1 := implementation.GetP1()
+	P1 := suite.P1()
 	B.FromAffine(&P1)
 
 	// Q_1 * domain
@@ -465,7 +465,7 @@ func TestMultiExponentiationG1(t *testing.T) {
 		scalars[i].SetUint64(uint64(i + 2))
 	}
 
-	got, err := implementation.MultiExponentiationG1(points, scalars)
+	got, err := suite.MultiExponentiationG1(points, scalars)
 	if err != nil {
 		t.Fatalf("MultiExponentiationG1 failed: %v", err)
 	}
@@ -483,10 +483,10 @@ func TestMultiExponentiationG1(t *testing.T) {
 		t.Fatal("MultiExponentiationG1 returned an incorrect point")
 	}
 
-	if _, err := implementation.MultiExponentiationG1(points[:2], scalars[:1]); err == nil {
+	if _, err := suite.MultiExponentiationG1(points[:2], scalars[:1]); err == nil {
 		t.Fatal("MultiExponentiationG1 accepted mismatched input lengths")
 	}
-	if _, err := implementation.MultiExponentiationG1(nil, nil); err == nil {
+	if _, err := suite.MultiExponentiationG1(nil, nil); err == nil {
 		t.Fatal("MultiExponentiationG1 accepted empty inputs")
 	}
 }
@@ -507,7 +507,7 @@ func TestProofInitUsesUndisclosedGeneratorsInIndexOrder(t *testing.T) {
 
 	initRes, err := implementation.ProofInit(
 		make([]byte, 2*testPointLength()),
-		[]any{implementation.GetP1(), e},
+		[]any{suite.P1(), e},
 		generators,
 		nil,
 		messages,
@@ -520,7 +520,7 @@ func TestProofInitUsesUndisclosedGeneratorsInIndexOrder(t *testing.T) {
 
 	expectedPoints := []bls12381.G1Affine{initRes.D, generators[1], generators[3]}
 	expectedScalars := []fr.Element{initRes.RandomScalars[4], initRes.RandomScalars[5], initRes.RandomScalars[6]}
-	expectedT2, err := implementation.MultiExponentiationG1(expectedPoints, expectedScalars)
+	expectedT2, err := suite.MultiExponentiationG1(expectedPoints, expectedScalars)
 	if err != nil {
 		t.Fatalf("MultiExponentiationG1 failed: %v", err)
 	}

@@ -6,11 +6,13 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
+	shake256 "github.com/crisbon/go-bbs/ciphersuite/bls12381_shake256"
 	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/require"
 )
 
 var implementation = bbs.New()
+var suite = shake256.New()
 
 const frModulusHex = "73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001"
 
@@ -21,7 +23,7 @@ func deserializationTestScalarOne() fr.Element {
 }
 
 func testPointLength() int {
-	return len(implementation.PointToOctetsG1(implementation.GetP1()))
+	return len(implementation.PointToOctetsG1(suite.P1()))
 }
 
 func testScalarLength() int {
@@ -43,7 +45,7 @@ func deserializationTestPointBytes(firstByte byte) []byte {
 func deserializationTestSignature(t *testing.T) []byte {
 	t.Helper()
 
-	signature, err := implementation.SignatureToOctets(implementation.GetP1(), deserializationTestScalarOne())
+	signature, err := implementation.SignatureToOctets(suite.P1(), deserializationTestScalarOne())
 	require.NoError(t, err)
 	return signature
 }
@@ -52,7 +54,7 @@ func deserializationTestProof(t *testing.T) []byte {
 	t.Helper()
 
 	one := deserializationTestScalarOne()
-	proof, err := implementation.Serialize(implementation.GetP1(), implementation.GetP1(), implementation.GetP1(), one, one, one, one)
+	proof, err := implementation.Serialize(suite.P1(), suite.P1(), suite.P1(), one, one, one, one)
 	require.NoError(t, err)
 	return proof
 }

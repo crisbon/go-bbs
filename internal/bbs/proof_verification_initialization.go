@@ -120,7 +120,7 @@ func (i *Implementation) ProofVerifyInit(pkBytes []byte, proof []interface{}, ge
 
 	// Bv = P1 + Q_1 * domain + H_i1 * msg_i1 + ... + H_iR * msg_iR
 	var Bv bls12381.G1Jac
-	P1 := i.GetP1()
+	P1 := i.ciphersuite.P1()
 	Bv.FromAffine(&P1)
 
 	// Q_1 * domain

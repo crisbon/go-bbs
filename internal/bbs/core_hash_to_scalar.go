@@ -9,12 +9,6 @@ import (
 // ================================================================
 // Scalar representation utilities
 
-// ExpandMessageXOF is retained as a compatibility wrapper for the default
-// interface and delegates expansion to the configured ciphersuite.
-func (i *Implementation) ExpandMessageXOF(msg []byte, dst []byte, lenInBytes int) []byte {
-	return i.ciphersuite.ExpandMessage(msg, dst, lenInBytes)
-}
-
 // mapToScalarAsHash implements map_to_scalar_as_hash from Section 4.3.1.1
 //
 // Inputs:

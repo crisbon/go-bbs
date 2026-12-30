@@ -59,7 +59,7 @@ func (i *Implementation) CoreSign(sk fr.Element, pkBytes []byte, generators []bl
 
 	// Step 3: B = P1 + Q_1 * domain + H_1 * msg_1 + ... + H_L * msg_L
 	var B bls12381.G1Jac
-	P1 := i.GetP1()
+	P1 := i.ciphersuite.P1()
 	B.FromAffine(&P1)
 
 	// Q_1 * domain
@@ -138,7 +138,7 @@ func (i *Implementation) CoreVerify(pkBytes []byte, signature []byte, generators
 
 	// Step 2: B = multi_exponentiation_g1((P1, ...generators), (1, domain, ...messages))
 	bPoints := make([]bls12381.G1Affine, 0, L+2)
-	bPoints = append(bPoints, i.GetP1())
+	bPoints = append(bPoints, i.ciphersuite.P1())
 	bPoints = append(bPoints, generators...)
 
 	bScalars := make([]fr.Element, 0, L+2)
@@ -147,7 +147,7 @@ func (i *Implementation) CoreVerify(pkBytes []byte, signature []byte, generators
 	bScalars = append(bScalars, one, domain)
 	bScalars = append(bScalars, messages...)
 
-	BAffine, err := i.MultiExponentiationG1(bPoints, bScalars)
+	BAffine, err := i.ciphersuite.MultiExponentiationG1(bPoints, bScalars)
 	if err != nil {
 		return false, err
 	}

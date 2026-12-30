@@ -117,14 +117,14 @@ func (i *Implementation) ProofInit(pkBytes []byte, signature []any, generators [
 
 	// Step 4: B = multi_exponentiation_g1((P1, ...generators), (1, domain, ...messages))
 	bPoints := make([]bls12381.G1Affine, 0, L+2)
-	bPoints = append(bPoints, i.GetP1())
+	bPoints = append(bPoints, i.ciphersuite.P1())
 	bPoints = append(bPoints, generators...)
 	bScalars := make([]fr.Element, 0, L+2)
 	var one fr.Element
 	one.SetOne()
 	bScalars = append(bScalars, one, domain)
 	bScalars = append(bScalars, messages...)
-	BAffine, err := i.MultiExponentiationG1(bPoints, bScalars)
+	BAffine, err := i.ciphersuite.MultiExponentiationG1(bPoints, bScalars)
 	if err != nil {
 		return nil, err
 	}
@@ -149,7 +149,7 @@ func (i *Implementation) ProofInit(pkBytes []byte, signature []any, generators [
 	// Step 7: Bbar = multi_exponentiation_g1((D, Abar), (r1, -e))
 	var negE fr.Element
 	negE.Neg(&e)
-	BbarAffine, err := i.MultiExponentiationG1(
+	BbarAffine, err := i.ciphersuite.MultiExponentiationG1(
 		[]bls12381.G1Affine{DAffine, AbarAffine},
 		[]fr.Element{r1, negE},
 	)
@@ -158,7 +158,7 @@ func (i *Implementation) ProofInit(pkBytes []byte, signature []any, generators [
 	}
 
 	// Step 8: T1 = multi_exponentiation_g1((Abar, D), (e~, r1~))
-	T1Affine, err := i.MultiExponentiationG1(
+	T1Affine, err := i.ciphersuite.MultiExponentiationG1(
 		[]bls12381.G1Affine{AbarAffine, DAffine},
 		[]fr.Element{eTilde, r1Tilde},
 	)
@@ -173,7 +173,7 @@ func (i *Implementation) ProofInit(pkBytes []byte, signature []any, generators [
 	t2Scalars := make([]fr.Element, 0, U+1)
 	t2Scalars = append(t2Scalars, r3Tilde)
 	t2Scalars = append(t2Scalars, mTildes...)
-	T2Affine, err := i.MultiExponentiationG1(t2Points, t2Scalars)
+	T2Affine, err := i.ciphersuite.MultiExponentiationG1(t2Points, t2Scalars)
 	if err != nil {
 		return nil, err
 	}
