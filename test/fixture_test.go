@@ -18,8 +18,9 @@ type fixtureResult struct {
 }
 
 type signatureFixture struct {
-	CaseName      string `json:"caseName"`
-	SignerKeyPair *struct {
+	CaseName        string `json:"caseName"`
+	SignerPublicKey string `json:"signerPublicKey"`
+	SignerKeyPair   *struct {
 		SecretKey string `json:"secretKey"`
 		PublicKey string `json:"publicKey"`
 	} `json:"signerKeyPair"`
@@ -27,6 +28,16 @@ type signatureFixture struct {
 	Messages  []string      `json:"messages"`
 	Signature string        `json:"signature"`
 	Result    fixtureResult `json:"result"`
+}
+
+type keyPairFixture struct {
+	KeyMaterial string `json:"keyMaterial"`
+	KeyInfo     string `json:"keyInfo"`
+	KeyDst      string `json:"keyDst"`
+	KeyPair     struct {
+		SecretKey string `json:"secretKey"`
+		PublicKey string `json:"publicKey"`
+	} `json:"keyPair"`
 }
 
 type proofFixture struct {
@@ -78,8 +89,12 @@ func readFixture[T any](t *testing.T, path string) T {
 }
 
 func fixtureFiles(t *testing.T, pattern string) []string {
+	return fixtureFilesForSuite(t, "bls12-381-shake-256", pattern)
+}
+
+func fixtureFilesForSuite(t *testing.T, suite, pattern string) []string {
 	t.Helper()
-	files, err := filepath.Glob(filepath.Join("testdata", "fixture_data", "bls12-381-shake-256", pattern))
+	files, err := filepath.Glob(filepath.Join("testdata", "fixture_data", suite, pattern))
 	require.NoError(t, err)
 	sort.Strings(files)
 	require.NotEmpty(t, files)
@@ -117,12 +132,58 @@ func (f signatureFixture) SignerKeyPairOrPublicKey() string {
 	if f.SignerKeyPair != nil {
 		return f.SignerKeyPair.PublicKey
 	}
-	return ""
+	return f.SignerPublicKey
 }
 
-func TestDraft15SHAKE256ProofFixtures(t *testing.T) {
-	implementation := bbs.NewBBS()
-	for _, path := range fixtureFiles(t, "proof/*.json") {
+func TestDraft15SHA256KeyPairFixture(t *testing.T) {
+	implementation := bbs.NewBLS12381SHA256()
+	fixture := readFixture[keyPairFixture](t, filepath.Join("testdata", "fixture_data", "bls12-381-sha-256", "keypair.json"))
+
+	sk, err := implementation.KeyGen(
+		decodeFixtureHex(t, fixture.KeyMaterial),
+		decodeFixtureHex(t, fixture.KeyInfo),
+		decodeFixtureHex(t, fixture.KeyDst),
+	)
+	require.NoError(t, err)
+	var expectedSK fr.Element
+	expectedSK.SetBytes(decodeFixtureHex(t, fixture.KeyPair.SecretKey))
+	require.True(t, sk.Equal(&expectedSK))
+
+	pk, err := implementation.SkToPk(sk)
+	require.NoError(t, err)
+	require.Equal(t, decodeFixtureHex(t, fixture.KeyPair.PublicKey), pk)
+}
+
+func TestDraft15SHA256SignatureFixtures(t *testing.T) {
+	implementation := bbs.NewBLS12381SHA256()
+	for _, path := range fixtureFilesForSuite(t, "bls12-381-sha-256", "signature/*.json") {
+		fixture := readFixture[signatureFixture](t, path)
+		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
+			valid, err := implementation.Verify(
+				decodeFixtureHex(t, fixture.SignerKeyPairOrPublicKey()),
+				decodeFixtureHex(t, fixture.Signature),
+				decodeFixtureHex(t, fixture.Header),
+				decodeFixtureMessages(t, fixture.Messages),
+			)
+			if fixture.Result.Valid {
+				require.NoError(t, err)
+			}
+			require.Equal(t, fixture.Result.Valid, valid)
+
+			if fixture.Result.Valid && fixture.SignerKeyPair != nil {
+				var sk fr.Element
+				sk.SetBytes(decodeFixtureHex(t, fixture.SignerKeyPair.SecretKey))
+				signature, err := implementation.Sign(sk, decodeFixtureHex(t, fixture.SignerKeyPair.PublicKey), decodeFixtureHex(t, fixture.Header), decodeFixtureMessages(t, fixture.Messages))
+				require.NoError(t, err)
+				require.Equal(t, decodeFixtureHex(t, fixture.Signature), signature)
+			}
+		})
+	}
+}
+
+func TestDraft15SHA256ProofFixtures(t *testing.T) {
+	implementation := bbs.NewBLS12381SHA256()
+	for _, path := range fixtureFilesForSuite(t, "bls12-381-sha-256", "proof/*.json") {
 		fixture := readFixture[proofFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
 			valid, err := implementation.ProofVerify(

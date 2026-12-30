@@ -4,8 +4,9 @@ package bbs
 
 import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	"github.com/crisbon/go-bbs/internal/bbs/ciphersuite"
 	internalbbs "github.com/crisbon/go-bbs/internal/bbs"
+	"github.com/crisbon/go-bbs/internal/bbs/ciphersuite"
+	sha256suite "github.com/crisbon/go-bbs/internal/bbs/ciphersuite/bls12381_sha256"
 )
 
 // BBS exposes the BBS signature and selective-disclosure proof operations.
@@ -26,4 +27,9 @@ func NewBBS() BBS {
 // NewBBSWithCiphersuite returns a BBS implementation using the supplied suite.
 func NewBBSWithCiphersuite(suite ciphersuite.Ciphersuite) BBS {
 	return internalbbs.NewWithCiphersuite(suite)
+}
+
+// NewBLS12381SHA256 returns a BBS implementation using the BLS12-381-SHA-256 ciphersuite.
+func NewBLS12381SHA256() BBS {
+	return internalbbs.NewWithCiphersuite(sha256suite.New())
 }
