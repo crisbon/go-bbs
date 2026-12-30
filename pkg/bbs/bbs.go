@@ -7,6 +7,17 @@ import (
 	internalbbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/crisbon/go-bbs/internal/bbs/ciphersuite"
 	sha256suite "github.com/crisbon/go-bbs/internal/bbs/ciphersuite/bls12381_sha256"
+	shake256suite "github.com/crisbon/go-bbs/internal/bbs/ciphersuite/bls12381_shake256"
+)
+
+// Ciphersuite defines the operations and parameters used by BBS.
+type Ciphersuite = ciphersuite.Ciphersuite
+
+var (
+	// BLS12381SHAKE256 is the BLS12-381-SHAKE-256 ciphersuite.
+	BLS12381SHAKE256 Ciphersuite = shake256suite.New()
+	// BLS12381SHA256 is the BLS12-381-SHA-256 ciphersuite.
+	BLS12381SHA256 Ciphersuite = sha256suite.New()
 )
 
 // BBS exposes the BBS signature and selective-disclosure proof operations.
@@ -19,17 +30,7 @@ type BBS interface {
 	ProofVerify(pkBytes []byte, proof []byte, header []byte, ph []byte, disclosedMessages [][]byte, disclosedIndexes []int) (bool, error)
 }
 
-// NewBBS returns the default BLS12-381-SHAKE-256 implementation.
-func NewBBS() BBS {
-	return internalbbs.New()
-}
-
-// NewBBSWithCiphersuite returns a BBS implementation using the supplied suite.
-func NewBBSWithCiphersuite(suite ciphersuite.Ciphersuite) BBS {
-	return internalbbs.NewWithCiphersuite(suite)
-}
-
-// NewBLS12381SHA256 returns a BBS implementation using the BLS12-381-SHA-256 ciphersuite.
-func NewBLS12381SHA256() BBS {
-	return internalbbs.NewWithCiphersuite(sha256suite.New())
+// NewBBS returns a BBS implementation using the supplied ciphersuite.
+func NewBBS(suite Ciphersuite) BBS {
+	return internalbbs.New(suite)
 }

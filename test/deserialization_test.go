@@ -11,8 +11,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-var implementation = bbs.New()
 var suite = shake256.New()
+var implementation = bbs.New(suite)
 
 const frModulusHex = "73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001"
 

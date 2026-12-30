@@ -102,7 +102,7 @@ func fixtureFilesForSuite(t *testing.T, suite, pattern string) []string {
 }
 
 func TestDraft15SHAKE256SignatureFixtures(t *testing.T) {
-	implementation := bbs.NewBBS()
+	implementation := bbs.NewBBS(bbs.BLS12381SHAKE256)
 	for _, path := range fixtureFiles(t, "signature/*.json") {
 		fixture := readFixture[signatureFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
@@ -136,7 +136,7 @@ func (f signatureFixture) SignerKeyPairOrPublicKey() string {
 }
 
 func TestDraft15SHA256KeyPairFixture(t *testing.T) {
-	implementation := bbs.NewBLS12381SHA256()
+	implementation := bbs.NewBBS(bbs.BLS12381SHA256)
 	fixture := readFixture[keyPairFixture](t, filepath.Join("testdata", "fixture_data", "bls12-381-sha-256", "keypair.json"))
 
 	sk, err := implementation.KeyGen(
@@ -155,7 +155,7 @@ func TestDraft15SHA256KeyPairFixture(t *testing.T) {
 }
 
 func TestDraft15SHA256SignatureFixtures(t *testing.T) {
-	implementation := bbs.NewBLS12381SHA256()
+	implementation := bbs.NewBBS(bbs.BLS12381SHA256)
 	for _, path := range fixtureFilesForSuite(t, "bls12-381-sha-256", "signature/*.json") {
 		fixture := readFixture[signatureFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
@@ -182,7 +182,7 @@ func TestDraft15SHA256SignatureFixtures(t *testing.T) {
 }
 
 func TestDraft15SHA256ProofFixtures(t *testing.T) {
-	implementation := bbs.NewBLS12381SHA256()
+	implementation := bbs.NewBBS(bbs.BLS12381SHA256)
 	for _, path := range fixtureFilesForSuite(t, "bls12-381-sha-256", "proof/*.json") {
 		fixture := readFixture[proofFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {

@@ -4,7 +4,6 @@ import (
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 
 	"github.com/crisbon/go-bbs/internal/bbs/ciphersuite"
-	shake256 "github.com/crisbon/go-bbs/internal/bbs/ciphersuite/bls12381_shake256"
 )
 
 // Implementation provides BBS operations for a configured ciphersuite and interface.
@@ -22,13 +21,8 @@ type Implementation struct {
 	mapMsgToScalarAsHashID   string
 }
 
-// New returns the default BLS12-381-SHAKE-256 implementation.
-func New() *Implementation {
-	return NewWithCiphersuite(shake256.New())
-}
-
-// NewWithCiphersuite returns a BBS implementation using the supplied ciphersuite.
-func NewWithCiphersuite(suite ciphersuite.Ciphersuite) *Implementation {
+// New returns a BBS implementation using the supplied ciphersuite.
+func New(suite ciphersuite.Ciphersuite) *Implementation {
 	implementation := &Implementation{
 		ciphersuite:              suite,
 		h2gHM2SID:                "H2G_HM2S_",
