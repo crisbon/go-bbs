@@ -19,7 +19,7 @@ func (i *Implementation) Sign(sk fr.Element, pkBytes []byte, header []byte, mess
 	if sk.IsZero() {
 		return nil, errors.New("INVALID: secret key cannot be zero")
 	}
-	if len(pkBytes) != OCTET_POINT_LENGTH*2 {
+	if len(pkBytes) != i.octetPointLength*2 {
 		return nil, errors.New("INVALID: public key length")
 	}
 
@@ -47,10 +47,10 @@ func (i *Implementation) Verify(pkBytes []byte, signature []byte, header []byte,
 		messages = [][]byte{}
 	}
 
-	if len(pkBytes) != OCTET_POINT_LENGTH*2 {
+	if len(pkBytes) != i.octetPointLength*2 {
 		return false, errors.New("INVALID: public key length")
 	}
-	if len(signature) != OCTET_POINT_LENGTH+OCTET_SCALAR_LENGTH {
+	if len(signature) != i.octetPointLength+i.octetScalarLength {
 		return false, errors.New("INVALID: signature length")
 	}
 

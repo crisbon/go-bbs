@@ -63,7 +63,7 @@ func (i *Implementation) KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byt
 		keyInfo = []byte{}
 	}
 	if keyDst == nil {
-		keyDst = append(append([]byte{}, i.ciphersuiteID...), []byte(H2G_HM2S_ID+KEYGEN_DST_ID)...)
+		keyDst = append(append([]byte{}, i.ciphersuiteID...), []byte(i.h2gHM2SID+i.keygenDstID)...)
 	}
 
 	// Step 3: derive_input = key_material || I2OSP(length(key_info), 2) || key_info

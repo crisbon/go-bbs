@@ -48,7 +48,7 @@ func (i *Implementation) ProofChallengeCalculate(initRes *ProofInitRes, ph []byt
 	cOcts = append(cOcts, ph...)
 
 	// Step 3: hash_to_scalar_dst = api_id || "H2S_"
-	HashToScalarlarDST := append(append([]byte{}, apiID...), []byte(H2S_ID)...)
+	HashToScalarlarDST := append(append([]byte{}, apiID...), []byte(i.h2SID)...)
 
 	// Step 3: return hash_to_scalar(c_octs, hash_to_scalar_dst)
 	challenge, err = i.HashToScalar(cOcts, HashToScalarlarDST)

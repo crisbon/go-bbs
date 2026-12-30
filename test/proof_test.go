@@ -23,7 +23,7 @@ func seededRandomScalars(seed []byte, dst []byte, count int) ([]fr.Element, erro
 		return []fr.Element{}, nil
 	}
 
-	outLen := bbs.EXPAND_LEN * count
+	outLen := testExpandLength() * count
 	if outLen > 65535 {
 		return nil, errors.New("INVALID: count * expand_len > 65535")
 	}
@@ -32,8 +32,8 @@ func seededRandomScalars(seed []byte, dst []byte, count int) ([]fr.Element, erro
 
 	scalars := make([]fr.Element, count)
 	for i := 0; i < count; i++ {
-		startIdx := i * bbs.EXPAND_LEN
-		endIdx := startIdx + bbs.EXPAND_LEN
+		startIdx := i * testExpandLength()
+		endIdx := startIdx + testExpandLength()
 		scalarBytes := v[startIdx:endIdx]
 
 		var scalar fr.Element
@@ -47,7 +47,7 @@ func seededRandomScalars(seed []byte, dst []byte, count int) ([]fr.Element, erro
 // mockedCalculateRandomScalars uses the BBS spec test vectors
 func mockedCalculateRandomScalars(count int) ([]fr.Element, error) {
 	seed, _ := hex.DecodeString("332e313431353932363533353839373933323338343632363433333833323739")
-	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
+	apiID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_" + "H2G_HM2S_")
 	dst := append(apiID, []byte("MOCK_RANDOM_SCALARS_DST_")...)
 	return seededRandomScalars(seed, dst, count)
 }
@@ -68,14 +68,14 @@ func testProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, me
 	}
 
 	// Validate input lengths
-	if len(pkBytes) != bbs.OCTET_POINT_LENGTH*2 {
+	if len(pkBytes) != testPointLength()*2 {
 		return nil, errors.New("INVALID: public key length")
 	}
-	if len(signature) != bbs.OCTET_POINT_LENGTH+bbs.OCTET_SCALAR_LENGTH {
+	if len(signature) != testPointLength()+testScalarLength() {
 		return nil, errors.New("INVALID: signature length")
 	}
 
-	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
+	apiID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_" + "H2G_HM2S_")
 
 	// Step 1: message_scalars = messages_to_scalars(messages, api_id)
 	messageScalars, err := implementation.MessagesToScalars(messages, apiID)
@@ -345,7 +345,7 @@ func testProofChallengeCalculate(initRes []interface{}, disclosedMessages []fr.E
 	cOcts = append(cOcts, ph...)
 
 	// hash_to_scalar_dst = api_id || "H2S_"
-	HashToScalarlarDST := append(apiID, []byte(bbs.H2S_ID)...)
+	HashToScalarlarDST := append(apiID, []byte("H2S_")...)
 
 	challenge, err = implementation.HashToScalar(cOcts, HashToScalarlarDST)
 	if err != nil {
@@ -454,7 +454,7 @@ func TestMockedRandomScalars(t *testing.T) {
 }
 
 func TestMultiExponentiationG1(t *testing.T) {
-	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
+	apiID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_" + "H2G_HM2S_")
 	points, err := implementation.CreateGenerators(3, apiID)
 	if err != nil {
 		t.Fatalf("CreateGenerators failed: %v", err)
@@ -492,7 +492,7 @@ func TestMultiExponentiationG1(t *testing.T) {
 }
 
 func TestProofInitUsesUndisclosedGeneratorsInIndexOrder(t *testing.T) {
-	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
+	apiID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_" + "H2G_HM2S_")
 	generators, err := implementation.CreateGenerators(4, apiID)
 	if err != nil {
 		t.Fatalf("CreateGenerators failed: %v", err)
@@ -506,7 +506,7 @@ func TestProofInitUsesUndisclosedGeneratorsInIndexOrder(t *testing.T) {
 	e.SetOne()
 
 	initRes, err := implementation.ProofInit(
-		make([]byte, 2*bbs.OCTET_POINT_LENGTH),
+		make([]byte, 2*testPointLength()),
 		[]any{implementation.GetP1(), e},
 		generators,
 		nil,
@@ -535,7 +535,7 @@ func TestCoreProofGenDraft15Flow(t *testing.T) {
 	signature := mustDecodeHex("b9a622a4b404e6ca4c85c15739d2124a1deb16df750be202e2430e169bc27fb71c44d98e6d40792033e1c452145ada95030832c5dc778334f2f1b528eced21b0b97a12025a283d78b7136bb9825d04ef")
 	header := mustDecodeHex("11223344556677889900aabbccddeeff")
 	ph := mustDecodeHex("bed231d880675ed101ead304512e043ade9958dd0241ea70b4b3957fba941501")
-	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
+	apiID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_" + "H2G_HM2S_")
 	messageScalars, err := implementation.MessagesToScalars(messages, apiID)
 	if err != nil {
 		t.Fatalf("MessagesToScalars failed: %v", err)
@@ -862,7 +862,7 @@ func TestProofVerifyInvalidProof(t *testing.T) {
 	}
 
 	// Test with malformed proof data
-	malformedProof := make([]byte, 3*bbs.OCTET_POINT_LENGTH+4*bbs.OCTET_SCALAR_LENGTH)
+	malformedProof := make([]byte, 3*testPointLength()+4*testScalarLength())
 	// Fill with invalid point data
 	for i := range malformedProof {
 		malformedProof[i] = 0xFF

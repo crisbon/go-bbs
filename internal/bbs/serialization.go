@@ -140,12 +140,12 @@ func (i *Implementation) SignatureToOctets(A bls12381.G1Affine, e fr.Element) ([
 
 // OctetsToSignature decodes an octet string to a signature (A, e) as per BBS spec 4.7.3
 func (i *Implementation) OctetsToSignature(signatureOctets []byte) (bls12381.G1Affine, fr.Element, error) {
-	expectedLen := OCTET_POINT_LENGTH + OCTET_SCALAR_LENGTH // 48 + 32 = 80 bytes
+	expectedLen := i.octetPointLength + i.octetScalarLength // 48 + 32 = 80 bytes
 	if len(signatureOctets) != expectedLen {
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: signature octet length")
 	}
 
-	A_octets := signatureOctets[:OCTET_POINT_LENGTH]
+	A_octets := signatureOctets[:i.octetPointLength]
 	A, err := i.OctetsToPointG1(A_octets)
 	if err != nil {
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: cannot decode G1 point")
@@ -157,8 +157,8 @@ func (i *Implementation) OctetsToSignature(signatureOctets []byte) (bls12381.G1A
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: G1 point not in correct subgroup")
 	}
 
-	index := OCTET_POINT_LENGTH
-	endIndex := index + OCTET_SCALAR_LENGTH
+	index := i.octetPointLength
+	endIndex := index + i.octetScalarLength
 	eBytes := signatureOctets[index:endIndex]
 	var e fr.Element
 	e.SetBytes(eBytes)

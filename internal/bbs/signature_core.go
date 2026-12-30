@@ -22,7 +22,7 @@ func (i *Implementation) CoreSign(sk fr.Element, pkBytes []byte, generators []bl
 	if sk.IsZero() {
 		return nil, errors.New("INVALID: secret key cannot be zero")
 	}
-	if len(pkBytes) != OCTET_POINT_LENGTH*2 {
+	if len(pkBytes) != i.octetPointLength*2 {
 		return nil, errors.New("INVALID: public key length")
 	}
 
@@ -51,7 +51,7 @@ func (i *Implementation) CoreSign(sk fr.Element, pkBytes []byte, generators []bl
 	}
 
 	// hash_to_scalar_dst = api_id || "H2S_"
-	HashToScalarlarDST := append(append([]byte{}, i.apiID...), []byte(H2S_ID)...)
+	HashToScalarlarDST := append(append([]byte{}, i.apiID...), []byte(i.h2SID)...)
 	e, err := i.HashToScalar(ser, HashToScalarlarDST)
 	if err != nil {
 		return nil, err

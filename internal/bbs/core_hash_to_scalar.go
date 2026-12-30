@@ -46,7 +46,7 @@ func (i *Implementation) mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, 
 	var scalar fr.Element
 
 	// 1. uniform_bytes = expand_message(msg, dst, expand_len)
-	uniformBytes := i.ExpandMessageXOF(msg, dst, EXPAND_LEN)
+	uniformBytes := i.ExpandMessageXOF(msg, dst, i.expandLen)
 
 	// 2. scalar = OS2IP(uniform_bytes) mod r
 	// SetBytes interprets uniformBytes as big-endian integer and reduces mod r
@@ -65,7 +65,7 @@ func (i *Implementation) mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, 
 // as specified in Section 6.2.1 (map_to_scalar: map_to_scalar_as_hash)
 func (i *Implementation) HashToScalar(msg []byte, dst []byte) (fr.Element, error) {
 	if dst == nil {
-		dst = append(append([]byte{}, i.ciphersuiteID...), []byte(H2S_ID)...)
+		dst = append(append([]byte{}, i.ciphersuiteID...), []byte(i.h2SID)...)
 	}
 	return i.mapToScalarAsHash(msg, dst)
 }

@@ -14,7 +14,7 @@ import (
 func (i *Implementation) randomScalar() (fr.Element, error) {
 	var s fr.Element
 
-	b := make([]byte, EXPAND_LEN)
+	b := make([]byte, i.expandLen)
 	_, err := rand.Read(b)
 	if err != nil {
 		return s, fmt.Errorf("failed to generate random bytes: %w", err)

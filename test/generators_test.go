@@ -4,7 +4,6 @@ import (
 	"encoding/hex"
 	"testing"
 
-	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -47,7 +46,7 @@ func TestMessageGenerators(t *testing.T) {
 	}
 
 	// Use proper api_id for BLS12-381-SHAKE-256 ciphersuite
-	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
+	apiID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_" + "H2G_HM2S_")
 	generators, err := implementation.CreateGenerators(11, apiID)
 	require.NoError(t, err, "CreateGenerators should not fail")
 	require.Len(t, generators, 11, "Should generate exactly 11 generators")

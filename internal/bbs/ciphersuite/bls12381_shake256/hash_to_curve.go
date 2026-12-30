@@ -8,9 +8,6 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/hash_to_curve"
 )
 
-// P1Hex is the BBS base generator for BLS12-381-SHAKE-256.
-const P1Hex = "8929dfbc7e6642c4ed9cba0856e493f8b9d7d5fcb0c31ef8fdcd34d50648a56c795e106e9eada6e0bda386b414150755"
-
 // HashToG1 hashes a message to G1 using the BLS12-381-SHAKE-256 ciphersuite.
 func HashToG1(msg, dst []byte, expand func([]byte, []byte, int) []byte) (bls12381.G1Affine, error) {
 	if len(dst) == 0 {

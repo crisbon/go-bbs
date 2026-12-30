@@ -20,7 +20,7 @@ func (i *Implementation) MessagesToScalars(messages [][]byte, apiID []byte) ([]f
 		return nil, errors.New("INVALID: too many messages")
 	}
 
-	dst := append(apiID, []byte(MAP_MSG_TO_SCALAR_AS_HASH_ID)...)
+	dst := append(apiID, []byte(i.mapMsgToScalarAsHashID)...)
 	scalars := make([]fr.Element, len(messages))
 
 	for index, msg := range messages {

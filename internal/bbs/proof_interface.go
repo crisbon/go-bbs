@@ -21,10 +21,10 @@ func (i *Implementation) ProofGen(pkBytes []byte, signature []byte, header []byt
 	}
 
 	// Validate input lengths
-	if len(pkBytes) != OCTET_POINT_LENGTH*2 {
+	if len(pkBytes) != i.octetPointLength*2 {
 		return nil, errors.New("INVALID: public key length")
 	}
-	if len(signature) != OCTET_POINT_LENGTH+OCTET_SCALAR_LENGTH {
+	if len(signature) != i.octetPointLength+i.octetScalarLength {
 		return nil, errors.New("INVALID: signature length")
 	}
 
@@ -68,11 +68,11 @@ func (i *Implementation) ProofVerify(pkBytes []byte, proof []byte, header []byte
 
 	apiID := i.apiID
 
-	proofLenFloor := 3*OCTET_POINT_LENGTH + 4*OCTET_SCALAR_LENGTH
+	proofLenFloor := 3*i.octetPointLength + 4*i.octetScalarLength
 	if len(proof) < proofLenFloor {
 		return false, errors.New("INVALID: proof too short")
 	}
-	U := (len(proof) - proofLenFloor) / OCTET_SCALAR_LENGTH
+	U := (len(proof) - proofLenFloor) / i.octetScalarLength
 	R := len(disclosedIndexes)
 
 	messageScalars, err := i.MessagesToScalars(disclosedMessages, apiID)

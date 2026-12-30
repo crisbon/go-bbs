@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -45,7 +44,7 @@ func TestMapMessagesToScalars(t *testing.T) {
 	}
 
 	// Use proper api_id for BLS12-381-SHAKE-256 ciphersuite
-	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
+	apiID := []byte("BBS_BLS12381G1_XOF:SHAKE-256_SSWU_RO_" + "H2G_HM2S_")
 	scalars, err := implementation.MessagesToScalars(msgBytesSlice, apiID)
 	require.NoError(t, err, "MessagesToScalars should not fail")
 	require.Len(t, scalars, len(expectedScalars), "Should return correct number of scalars")

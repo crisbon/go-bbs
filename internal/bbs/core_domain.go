@@ -20,7 +20,7 @@ func (i *Implementation) CalculateDomain(pk []byte, generators []bls12381.G1Affi
 		apiID = []byte{}
 	}
 
-	if len(pk) != OCTET_POINT_LENGTH*2 {
+	if len(pk) != i.octetPointLength*2 {
 		return fr.Element{}, errors.New("INVALID: public key length")
 	}
 
@@ -56,7 +56,7 @@ func (i *Implementation) CalculateDomain(pk []byte, generators []bls12381.G1Affi
 	domInput = append(domInput, header...)
 
 	// Step 4: hash_to_scalar_dst = api_id || "H2S_"
-	HashToScalarlarDST := append(append([]byte{}, apiID...), []byte(H2S_ID)...)
+	HashToScalarlarDST := append(append([]byte{}, apiID...), []byte(i.h2SID)...)
 
 	// Step 5: return hash_to_scalar(dom_input, hash_to_scalar_dst)
 	return i.HashToScalar(domInput, HashToScalarlarDST)

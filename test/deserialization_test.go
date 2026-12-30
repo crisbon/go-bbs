@@ -20,8 +20,22 @@ func deserializationTestScalarOne() fr.Element {
 	return scalar
 }
 
+func testPointLength() int {
+	return len(implementation.PointToOctetsG1(implementation.GetP1()))
+}
+
+func testScalarLength() int {
+	scalar := deserializationTestScalarOne()
+	bytes := scalar.Bytes()
+	return len(bytes[:])
+}
+
+func testExpandLength() int {
+	return testPointLength()
+}
+
 func deserializationTestPointBytes(firstByte byte) []byte {
-	point := make([]byte, bbs.OCTET_POINT_LENGTH)
+	point := make([]byte, testPointLength())
 	point[0] = firstByte
 	return point
 }
@@ -46,7 +60,7 @@ func deserializationTestProof(t *testing.T) []byte {
 func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 	t.Run("identity point", func(t *testing.T) {
 		signature := deserializationTestSignature(t)
-		copy(signature[:bbs.OCTET_POINT_LENGTH], deserializationTestPointBytes(0xc0))
+		copy(signature[:testPointLength()], deserializationTestPointBytes(0xc0))
 
 		_, _, err := implementation.OctetsToSignature(signature)
 		require.Error(t, err)
@@ -54,7 +68,7 @@ func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 
 	t.Run("non-subgroup point", func(t *testing.T) {
 		signature := deserializationTestSignature(t)
-		copy(signature[:bbs.OCTET_POINT_LENGTH], deserializationTestPointBytes(0x80))
+		copy(signature[:testPointLength()], deserializationTestPointBytes(0x80))
 
 		_, _, err := implementation.OctetsToSignature(signature)
 		require.Error(t, err)
@@ -62,7 +76,7 @@ func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 
 	t.Run("zero scalar", func(t *testing.T) {
 		signature := deserializationTestSignature(t)
-		for i := bbs.OCTET_POINT_LENGTH; i < len(signature); i++ {
+		for i := testPointLength(); i < len(signature); i++ {
 			signature[i] = 0
 		}
 
@@ -74,7 +88,7 @@ func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 		signature := deserializationTestSignature(t)
 		modulus, err := hex.DecodeString(frModulusHex)
 		require.NoError(t, err)
-		copy(signature[bbs.OCTET_POINT_LENGTH:], modulus)
+		copy(signature[testPointLength():], modulus)
 
 		_, _, err = implementation.OctetsToSignature(signature)
 		require.Error(t, err)
@@ -92,8 +106,8 @@ func TestOctetsToProofRejectsInvalidPoints(t *testing.T) {
 		for i := 0; i < 3; i++ {
 			t.Run(fmt.Sprintf("%s point %d", point.name, i), func(t *testing.T) {
 				proof := deserializationTestProof(t)
-				start := i * bbs.OCTET_POINT_LENGTH
-				copy(proof[start:start+bbs.OCTET_POINT_LENGTH], point.data)
+				start := i * testPointLength()
+				copy(proof[start:start+testPointLength()], point.data)
 
 				_, err := implementation.OctetsToProof(proof)
 				require.Error(t, err)
@@ -109,8 +123,8 @@ func TestOctetsToProofRejectsInvalidScalars(t *testing.T) {
 	for i := 0; i < 4; i++ {
 		t.Run(fmt.Sprintf("zero scalar %d", i), func(t *testing.T) {
 			proof := deserializationTestProof(t)
-			start := 3*bbs.OCTET_POINT_LENGTH + i*bbs.OCTET_SCALAR_LENGTH
-			for j := 0; j < bbs.OCTET_SCALAR_LENGTH; j++ {
+			start := 3*testPointLength() + i*testScalarLength()
+			for j := 0; j < testScalarLength(); j++ {
 				proof[start+j] = 0
 			}
 
@@ -120,8 +134,8 @@ func TestOctetsToProofRejectsInvalidScalars(t *testing.T) {
 
 		t.Run(fmt.Sprintf("non-canonical scalar %d", i), func(t *testing.T) {
 			proof := deserializationTestProof(t)
-			start := 3*bbs.OCTET_POINT_LENGTH + i*bbs.OCTET_SCALAR_LENGTH
-			copy(proof[start:start+bbs.OCTET_SCALAR_LENGTH], modulus)
+			start := 3*testPointLength() + i*testScalarLength()
+			copy(proof[start:start+testScalarLength()], modulus)
 
 			_, err := implementation.OctetsToProof(proof)
 			require.Error(t, err)

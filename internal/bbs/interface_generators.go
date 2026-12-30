@@ -1,7 +1,6 @@
 package bbs
 
 import (
-	"encoding/hex"
 	"errors"
 	"fmt"
 
@@ -17,12 +16,12 @@ var (
 func (i *Implementation) CreateP1() (bls12381.G1Affine, error) {
 	ciphersuiteID := i.ciphersuiteID
 
-	seedDST := append(ciphersuiteID, []byte(H2G_HM2S_ID+SIG_GENERATOR_SEED_ID)...)
-	generatorDST := append(ciphersuiteID, []byte(H2G_HM2S_ID+SIG_GENERATOR_DST_ID)...)
-	generatorSeed := append(ciphersuiteID, []byte(H2G_HM2S_ID+BP_MESSAGE_GENERATOR_SEED_ID)...)
+	seedDST := append(append([]byte{}, ciphersuiteID...), []byte(i.h2gHM2SID+i.sigGeneratorSeedID)...)
+	generatorDST := append(append([]byte{}, ciphersuiteID...), []byte(i.h2gHM2SID+i.sigGeneratorDstID)...)
+	generatorSeed := append(append([]byte{}, ciphersuiteID...), []byte(i.h2gHM2SID+i.bpMessageGeneratorSeedID)...)
 
-	v := i.ExpandMessageXOF(generatorSeed, seedDST, EXPAND_LEN)
-	v = i.ExpandMessageXOF(append(v, I2OSP(1, 8)...), seedDST, EXPAND_LEN)
+	v := i.ExpandMessageXOF(generatorSeed, seedDST, i.expandLen)
+	v = i.ExpandMessageXOF(append(v, I2OSP(1, 8)...), seedDST, i.expandLen)
 
 	p1, err := shake256.HashToG1(v, generatorDST, i.ExpandMessageXOF)
 	if err != nil {
@@ -38,10 +37,7 @@ func (i *Implementation) CreateP1() (bls12381.G1Affine, error) {
 
 // More efficient, cached version
 func (i *Implementation) GetP1() bls12381.G1Affine {
-	p1Bytes, _ := hex.DecodeString(shake256.P1Hex)
-	var p1 bls12381.G1Affine
-	p1.SetBytes(p1Bytes)
-	return p1
+	return i.p1()
 }
 
 func (i *Implementation) CreateGenerators(count uint64, apiID []byte) ([]bls12381.G1Affine, error) {
@@ -53,15 +49,15 @@ func (i *Implementation) CreateGenerators(count uint64, apiID []byte) ([]bls1238
 		return []bls12381.G1Affine{}, nil
 	}
 
-	seedDST := append(apiID, []byte(SIG_GENERATOR_SEED_ID)...)
-	generatorDST := append(apiID, []byte(SIG_GENERATOR_DST_ID)...)
-	generatorSeed := append(apiID, []byte(MESSAGE_GENERATOR_SEED_ID)...)
+	seedDST := append(append([]byte{}, apiID...), []byte(i.sigGeneratorSeedID)...)
+	generatorDST := append(append([]byte{}, apiID...), []byte(i.sigGeneratorDstID)...)
+	generatorSeed := append(append([]byte{}, apiID...), []byte(i.messageGeneratorSeedID)...)
 
-	v := i.ExpandMessageXOF(generatorSeed, seedDST, EXPAND_LEN)
+	v := i.ExpandMessageXOF(generatorSeed, seedDST, i.expandLen)
 	generators := make([]bls12381.G1Affine, 0, count)
 
 	for j := uint64(1); j <= count; j++ {
-		v = i.ExpandMessageXOF(append(v, I2OSP(int(j), 8)...), seedDST, EXPAND_LEN)
+		v = i.ExpandMessageXOF(append(v, I2OSP(int(j), 8)...), seedDST, i.expandLen)
 		generatorI, err := shake256.HashToG1(v, generatorDST, i.ExpandMessageXOF)
 		if err != nil {
 			return generators, fmt.Errorf("INVALID: hash_to_curve failed at index %d: %w", j-1, err)
