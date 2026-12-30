@@ -9,7 +9,6 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/require"
 )
 
@@ -90,7 +89,7 @@ func TestDraft15SHAKE256SignatureFixtures(t *testing.T) {
 	for _, path := range fixtureFiles(t, "signature/*.json") {
 		fixture := readFixture[signatureFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
-			valid, err := bbs.Verify(
+			valid, err := implementation.Verify(
 				decodeFixtureHex(t, fixture.SignerKeyPairOrPublicKey()),
 				decodeFixtureHex(t, fixture.Signature),
 				decodeFixtureHex(t, fixture.Header),
@@ -104,7 +103,7 @@ func TestDraft15SHAKE256SignatureFixtures(t *testing.T) {
 			if fixture.Result.Valid && fixture.SignerKeyPair != nil {
 				var sk fr.Element
 				sk.SetBytes(decodeFixtureHex(t, fixture.SignerKeyPair.SecretKey))
-				signature, err := bbs.Sign(sk, decodeFixtureHex(t, fixture.SignerKeyPair.PublicKey), decodeFixtureHex(t, fixture.Header), decodeFixtureMessages(t, fixture.Messages))
+				signature, err := implementation.Sign(sk, decodeFixtureHex(t, fixture.SignerKeyPair.PublicKey), decodeFixtureHex(t, fixture.Header), decodeFixtureMessages(t, fixture.Messages))
 				require.NoError(t, err)
 				require.Equal(t, decodeFixtureHex(t, fixture.Signature), signature)
 			}
@@ -123,7 +122,7 @@ func TestDraft15SHAKE256ProofFixtures(t *testing.T) {
 	for _, path := range fixtureFiles(t, "proof/*.json") {
 		fixture := readFixture[proofFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
-			valid, err := bbs.ProofVerify(
+			valid, err := implementation.ProofVerify(
 				decodeFixtureHex(t, fixture.SignerPublicKey),
 				decodeFixtureHex(t, fixture.Proof),
 				decodeFixtureHex(t, fixture.Header),

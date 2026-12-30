@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -33,7 +32,7 @@ func TestValidSingleMessageSignature(t *testing.T) {
 	var sk fr.Element
 	sk.SetBytes(skBytes)
 
-	sig, err := bbs.Sign(sk, pkBytes, header, [][]byte{msg})
+	sig, err := implementation.Sign(sk, pkBytes, header, [][]byte{msg})
 	require.NoError(t, err, "Sign should not fail")
 	assert.Equal(t, expectedSig, sig, "Signature does not match expected value from specification")
 }
@@ -76,7 +75,7 @@ func TestValidMultiMessageSignature(t *testing.T) {
 	var sk fr.Element
 	sk.SetBytes(skBytes)
 
-	sig, err := bbs.Sign(sk, pkBytes, header, msgs)
+	sig, err := implementation.Sign(sk, pkBytes, header, msgs)
 	require.NoError(t, err, "Sign should not fail")
 	assert.Equal(t, expectedSig, sig, "Multi-message signature does not match expected value from specification")
 }

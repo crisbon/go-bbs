@@ -21,35 +21,3 @@ type BBS interface {
 func NewBBS() BBS {
 	return internalbbs.New()
 }
-
-var defaultImplementation = internalbbs.New()
-
-// KeyGen derives a secret key from key material.
-func KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byte) (fr.Element, error) {
-	return defaultImplementation.KeyGen(keyMaterial, keyInfo, keyDst)
-}
-
-// SkToPk derives the serialized public key corresponding to sk.
-func SkToPk(sk fr.Element) ([]byte, error) {
-	return defaultImplementation.SkToPk(sk)
-}
-
-// Sign creates a BBS signature over messages and header.
-func Sign(sk fr.Element, pkBytes []byte, header []byte, messages [][]byte) ([]byte, error) {
-	return defaultImplementation.Sign(sk, pkBytes, header, messages)
-}
-
-// Verify verifies a BBS signature over messages and header.
-func Verify(pkBytes []byte, signature []byte, header []byte, messages [][]byte) (bool, error) {
-	return defaultImplementation.Verify(pkBytes, signature, header, messages)
-}
-
-// ProofGen creates a selective-disclosure proof for a BBS signature.
-func ProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, messages [][]byte, disclosedIndexes []int) ([]byte, error) {
-	return defaultImplementation.ProofGen(pkBytes, signature, header, ph, messages, disclosedIndexes)
-}
-
-// ProofVerify verifies a selective-disclosure BBS proof.
-func ProofVerify(pkBytes []byte, proof []byte, header []byte, ph []byte, disclosedMessages [][]byte, disclosedIndexes []int) (bool, error) {
-	return defaultImplementation.ProofVerify(pkBytes, proof, header, ph, disclosedMessages, disclosedIndexes)
-}

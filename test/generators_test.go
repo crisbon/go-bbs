@@ -16,15 +16,15 @@ func TestP1FixedPoint(t *testing.T) {
 	require.NoError(t, err)
 
 	// Generate P1
-	p1, err := bbs.CreateP1()
+	p1, err := implementation.CreateP1()
 	require.NoError(t, err, "CreateP1 should not fail")
 
-	actual := bbs.PointToOctetsG1(p1)
+	actual := implementation.PointToOctetsG1(p1)
 	assert.Equal(t, expected, actual, "Generated P1 fixed point does not match expected value")
 
 	// Get cached P1
-	p1Cached := bbs.GetP1()
-	actual = bbs.PointToOctetsG1(p1Cached)
+	p1Cached := implementation.GetP1()
+	actual = implementation.PointToOctetsG1(p1Cached)
 	assert.Equal(t, expected, actual, "Cached P1 fixed point does not match expected value")
 }
 
@@ -48,7 +48,7 @@ func TestMessageGenerators(t *testing.T) {
 
 	// Use proper api_id for BLS12-381-SHAKE-256 ciphersuite
 	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
-	generators, err := bbs.CreateGenerators(11, apiID)
+	generators, err := implementation.CreateGenerators(11, apiID)
 	require.NoError(t, err, "CreateGenerators should not fail")
 	require.Len(t, generators, 11, "Should generate exactly 11 generators")
 
@@ -57,7 +57,7 @@ func TestMessageGenerators(t *testing.T) {
 		expected, err := hex.DecodeString(expectedHex)
 		require.NoError(t, err, "Failed to decode expected generator hex for index %d", i)
 
-		actual := bbs.PointToOctetsG1(generators[i])
+		actual := implementation.PointToOctetsG1(generators[i])
 		assert.Equal(t, expected, actual, "Generator %d does not match expected value from specification", i)
 	}
 }

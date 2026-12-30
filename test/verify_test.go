@@ -4,7 +4,6 @@ import (
 	"encoding/hex"
 	"testing"
 
-	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -45,7 +44,7 @@ func TestVerify_SingleMessage(t *testing.T) {
 	signature, err := hex.DecodeString(signatureHex)
 	require.NoError(t, err, "Failed to decode signature")
 
-	valid, err := bbs.Verify(pkBytes, signature, header, messages)
+	valid, err := implementation.Verify(pkBytes, signature, header, messages)
 	require.NoError(t, err, "Verify should not fail")
 	assert.True(t, valid, "Expected signature to be valid, but got invalid")
 }
@@ -75,7 +74,7 @@ func TestVerify_MultiMessage(t *testing.T) {
 	signature, err := hex.DecodeString(signatureHex)
 	require.NoError(t, err, "Failed to decode signature")
 
-	valid, err := bbs.Verify(pkBytes, signature, header, messages)
+	valid, err := implementation.Verify(pkBytes, signature, header, messages)
 	require.NoError(t, err, "Verify should not fail")
 	assert.True(t, valid, "Expected signature to be valid, but got invalid")
 }

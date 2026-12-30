@@ -28,7 +28,7 @@ func seededRandomScalars(seed []byte, dst []byte, count int) ([]fr.Element, erro
 		return nil, errors.New("INVALID: count * expand_len > 65535")
 	}
 
-	v := bbs.ExpandMessageXOF(seed, dst, outLen)
+	v := implementation.ExpandMessageXOF(seed, dst, outLen)
 
 	scalars := make([]fr.Element, count)
 	for i := 0; i < count; i++ {
@@ -78,13 +78,13 @@ func testProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, me
 	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
 
 	// Step 1: message_scalars = messages_to_scalars(messages, api_id)
-	messageScalars, err := bbs.MessagesToScalars(messages, apiID)
+	messageScalars, err := implementation.MessagesToScalars(messages, apiID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to convert messages to scalars: %w", err)
 	}
 
 	// Step 2: generators = create_generators(length(messages) + 1, api_id)
-	generators, err := bbs.CreateGenerators(uint64(len(messages))+1, apiID)
+	generators, err := implementation.CreateGenerators(uint64(len(messages))+1, apiID)
 	if err != nil {
 		return nil, err
 	}
@@ -112,7 +112,7 @@ func testCoreProofGen(pkBytes []byte, signature []byte, generators []bls12381.G1
 	}
 
 	// Deserialization: signature_result = octets_to_signature(signature)
-	A, e, err := bbs.OctetsToSignature(signature)
+	A, e, err := implementation.OctetsToSignature(signature)
 	if err != nil {
 		return nil, err
 	}
@@ -209,14 +209,14 @@ func testProofInit(pkBytes []byte, A bls12381.G1Affine, e fr.Element, generators
 	H := generators[1:]
 
 	// Calculate domain
-	domain, err := bbs.CalculateDomain(pkBytes, generators, header, apiID)
+	domain, err := implementation.CalculateDomain(pkBytes, generators, header, apiID)
 	if err != nil {
 		return nil, err
 	}
 
 	// B = P1 + Q_1 * domain + H_1 * msg_1 + ... + H_L * msg_L
 	var B bls12381.G1Jac
-	P1 := bbs.GetP1()
+	P1 := implementation.GetP1()
 	B.FromAffine(&P1)
 
 	// Q_1 * domain
@@ -335,7 +335,7 @@ func testProofChallengeCalculate(initRes []interface{}, disclosedMessages []fr.E
 	cArr = append(cArr, Abar, Bbar, D, T1, T2, domain)
 
 	// c_octs = serialize(c_arr) || I2OSP(length(ph), 8) || ph
-	cOcts, err := bbs.Serialize(cArr...)
+	cOcts, err := implementation.Serialize(cArr...)
 	if err != nil {
 		return challenge, err
 	}
@@ -347,7 +347,7 @@ func testProofChallengeCalculate(initRes []interface{}, disclosedMessages []fr.E
 	// hash_to_scalar_dst = api_id || "H2S_"
 	HashToScalarlarDST := append(apiID, []byte(bbs.H2S_ID)...)
 
-	challenge, err = bbs.HashToScalarlar(cOcts, HashToScalarlarDST)
+	challenge, err = implementation.HashToScalar(cOcts, HashToScalarlarDST)
 	if err != nil {
 		return challenge, err
 	}
@@ -412,7 +412,7 @@ func testProofFinalize(initRes []interface{}, challenge fr.Element, eValue fr.El
 	}
 	proof = append(proof, challenge)
 
-	return bbs.Serialize(proof...)
+	return implementation.Serialize(proof...)
 }
 
 // Tests start here
@@ -455,7 +455,7 @@ func TestMockedRandomScalars(t *testing.T) {
 
 func TestMultiExponentiationG1(t *testing.T) {
 	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
-	points, err := bbs.CreateGenerators(3, apiID)
+	points, err := implementation.CreateGenerators(3, apiID)
 	if err != nil {
 		t.Fatalf("CreateGenerators failed: %v", err)
 	}
@@ -465,7 +465,7 @@ func TestMultiExponentiationG1(t *testing.T) {
 		scalars[i].SetUint64(uint64(i + 2))
 	}
 
-	got, err := bbs.MultiExponentiationG1(points, scalars)
+	got, err := implementation.MultiExponentiationG1(points, scalars)
 	if err != nil {
 		t.Fatalf("MultiExponentiationG1 failed: %v", err)
 	}
@@ -483,17 +483,17 @@ func TestMultiExponentiationG1(t *testing.T) {
 		t.Fatal("MultiExponentiationG1 returned an incorrect point")
 	}
 
-	if _, err := bbs.MultiExponentiationG1(points[:2], scalars[:1]); err == nil {
+	if _, err := implementation.MultiExponentiationG1(points[:2], scalars[:1]); err == nil {
 		t.Fatal("MultiExponentiationG1 accepted mismatched input lengths")
 	}
-	if _, err := bbs.MultiExponentiationG1(nil, nil); err == nil {
+	if _, err := implementation.MultiExponentiationG1(nil, nil); err == nil {
 		t.Fatal("MultiExponentiationG1 accepted empty inputs")
 	}
 }
 
 func TestProofInitUsesUndisclosedGeneratorsInIndexOrder(t *testing.T) {
 	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
-	generators, err := bbs.CreateGenerators(4, apiID)
+	generators, err := implementation.CreateGenerators(4, apiID)
 	if err != nil {
 		t.Fatalf("CreateGenerators failed: %v", err)
 	}
@@ -505,9 +505,9 @@ func TestProofInitUsesUndisclosedGeneratorsInIndexOrder(t *testing.T) {
 	var e fr.Element
 	e.SetOne()
 
-	initRes, err := bbs.ProofInit(
+	initRes, err := implementation.ProofInit(
 		make([]byte, 2*bbs.OCTET_POINT_LENGTH),
-		[]any{bbs.GetP1(), e},
+		[]any{implementation.GetP1(), e},
 		generators,
 		nil,
 		messages,
@@ -520,7 +520,7 @@ func TestProofInitUsesUndisclosedGeneratorsInIndexOrder(t *testing.T) {
 
 	expectedPoints := []bls12381.G1Affine{initRes.D, generators[1], generators[3]}
 	expectedScalars := []fr.Element{initRes.RandomScalars[4], initRes.RandomScalars[5], initRes.RandomScalars[6]}
-	expectedT2, err := bbs.MultiExponentiationG1(expectedPoints, expectedScalars)
+	expectedT2, err := implementation.MultiExponentiationG1(expectedPoints, expectedScalars)
 	if err != nil {
 		t.Fatalf("MultiExponentiationG1 failed: %v", err)
 	}
@@ -536,17 +536,17 @@ func TestCoreProofGenDraft15Flow(t *testing.T) {
 	header := mustDecodeHex("11223344556677889900aabbccddeeff")
 	ph := mustDecodeHex("bed231d880675ed101ead304512e043ade9958dd0241ea70b4b3957fba941501")
 	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
-	messageScalars, err := bbs.MessagesToScalars(messages, apiID)
+	messageScalars, err := implementation.MessagesToScalars(messages, apiID)
 	if err != nil {
 		t.Fatalf("MessagesToScalars failed: %v", err)
 	}
-	generators, err := bbs.CreateGenerators(uint64(len(messages)+1), apiID)
+	generators, err := implementation.CreateGenerators(uint64(len(messages)+1), apiID)
 	if err != nil {
 		t.Fatalf("CreateGenerators failed: %v", err)
 	}
 
 	for _, disclosedIndexes := range [][]int{{0}, {}} {
-		proof, err := bbs.CoreProofGen(publicKey, signature, generators, header, ph, messageScalars, disclosedIndexes, apiID)
+		proof, err := implementation.CoreProofGen(publicKey, signature, generators, header, ph, messageScalars, disclosedIndexes, apiID)
 		if err != nil {
 			t.Fatalf("CoreProofGen failed for indexes %v: %v", disclosedIndexes, err)
 		}
@@ -555,7 +555,7 @@ func TestCoreProofGenDraft15Flow(t *testing.T) {
 		for i, idx := range disclosedIndexes {
 			disclosedMessages[i] = messages[idx]
 		}
-		valid, err := bbs.ProofVerify(publicKey, proof, header, ph, disclosedMessages, disclosedIndexes)
+		valid, err := implementation.ProofVerify(publicKey, proof, header, ph, disclosedMessages, disclosedIndexes)
 		if err != nil {
 			t.Fatalf("ProofVerify failed for indexes %v: %v", disclosedIndexes, err)
 		}
@@ -688,7 +688,7 @@ func TestProofVerifySingleMessage(t *testing.T) {
 	}
 
 	// Verify the proof
-	valid, err := bbs.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages, revealedIndexes)
+	valid, err := implementation.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -699,7 +699,7 @@ func TestProofVerifySingleMessage(t *testing.T) {
 
 	// Test with wrong disclosed message - should fail
 	wrongMessage := [][]byte{mustDecodeHex("0000000000000000000000000000000000000000000000000000000000000000")}
-	valid, err = bbs.ProofVerify(publicKey, proof, header, presentationHeader, wrongMessage, revealedIndexes)
+	valid, err = implementation.ProofVerify(publicKey, proof, header, presentationHeader, wrongMessage, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -710,7 +710,7 @@ func TestProofVerifySingleMessage(t *testing.T) {
 
 	// Test with wrong header - should fail
 	wrongHeader := []byte("wrong header")
-	valid, err = bbs.ProofVerify(publicKey, proof, wrongHeader, presentationHeader, disclosedMessages, revealedIndexes)
+	valid, err = implementation.ProofVerify(publicKey, proof, wrongHeader, presentationHeader, disclosedMessages, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -750,7 +750,7 @@ func TestProofVerifyMultiMessageAllDisclosed(t *testing.T) {
 	}
 
 	// Verify the proof
-	valid, err := bbs.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages, revealedIndexes)
+	valid, err := implementation.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -761,7 +761,7 @@ func TestProofVerifyMultiMessageAllDisclosed(t *testing.T) {
 
 	// Test with wrong disclosed indexes - should fail
 	wrongIndexes := []int{0, 1, 2, 3, 4, 5, 6, 7, 8} // Missing index 9
-	valid, err = bbs.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages[:9], wrongIndexes)
+	valid, err = implementation.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages[:9], wrongIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -806,7 +806,7 @@ func TestProofVerifyMultiMessageSomeDisclosed(t *testing.T) {
 	}
 
 	// Verify the proof
-	valid, err := bbs.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages, revealedIndexes)
+	valid, err := implementation.ProofVerify(publicKey, proof, header, presentationHeader, disclosedMessages, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -817,7 +817,7 @@ func TestProofVerifyMultiMessageSomeDisclosed(t *testing.T) {
 
 	// Test with wrong presentation header - should fail
 	wrongPH := []byte("wrong presentation header")
-	valid, err = bbs.ProofVerify(publicKey, proof, header, wrongPH, disclosedMessages, revealedIndexes)
+	valid, err = implementation.ProofVerify(publicKey, proof, header, wrongPH, disclosedMessages, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -833,7 +833,7 @@ func TestProofVerifyMultiMessageSomeDisclosed(t *testing.T) {
 		messages[4], // index 4
 		messages[6], // index 6
 	}
-	valid, err = bbs.ProofVerify(publicKey, proof, header, presentationHeader, wrongOrderMessages, revealedIndexes)
+	valid, err = implementation.ProofVerify(publicKey, proof, header, presentationHeader, wrongOrderMessages, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed: %v", err)
 	}
@@ -853,7 +853,7 @@ func TestProofVerifyInvalidProof(t *testing.T) {
 
 	// Test with proof too short
 	shortProof := make([]byte, 10)
-	valid, err := bbs.ProofVerify(publicKey, shortProof, header, presentationHeader, disclosedMessages, revealedIndexes)
+	valid, err := implementation.ProofVerify(publicKey, shortProof, header, presentationHeader, disclosedMessages, revealedIndexes)
 	if err == nil {
 		t.Error("Expected error for proof too short")
 	}
@@ -868,7 +868,7 @@ func TestProofVerifyInvalidProof(t *testing.T) {
 		malformedProof[i] = 0xFF
 	}
 
-	valid, err = bbs.ProofVerify(publicKey, malformedProof, header, presentationHeader, disclosedMessages, revealedIndexes)
+	valid, err = implementation.ProofVerify(publicKey, malformedProof, header, presentationHeader, disclosedMessages, revealedIndexes)
 	if err == nil {
 		t.Error("Expected error for malformed proof")
 	}
@@ -888,7 +888,7 @@ func TestProofVerifyWithExpectedProofs(t *testing.T) {
 	revealedIndexes := []int{0}
 
 	// Verify the expected proof
-	valid, err := bbs.ProofVerify(publicKey, expectedProof, header, presentationHeader, disclosedMessages, revealedIndexes)
+	valid, err := implementation.ProofVerify(publicKey, expectedProof, header, presentationHeader, disclosedMessages, revealedIndexes)
 	if err != nil {
 		t.Fatalf("ProofVerify failed with expected proof: %v", err)
 	}

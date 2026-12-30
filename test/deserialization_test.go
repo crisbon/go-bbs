@@ -10,6 +10,8 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
+var implementation = bbs.New()
+
 const frModulusHex = "73eda753299d7d483339d80809a1d80553bda402fffe5bfeffffffff00000001"
 
 func deserializationTestScalarOne() fr.Element {
@@ -27,7 +29,7 @@ func deserializationTestPointBytes(firstByte byte) []byte {
 func deserializationTestSignature(t *testing.T) []byte {
 	t.Helper()
 
-	signature, err := bbs.SignatureToOctets(bbs.GetP1(), deserializationTestScalarOne())
+	signature, err := implementation.SignatureToOctets(implementation.GetP1(), deserializationTestScalarOne())
 	require.NoError(t, err)
 	return signature
 }
@@ -36,7 +38,7 @@ func deserializationTestProof(t *testing.T) []byte {
 	t.Helper()
 
 	one := deserializationTestScalarOne()
-	proof, err := bbs.Serialize(bbs.GetP1(), bbs.GetP1(), bbs.GetP1(), one, one, one, one)
+	proof, err := implementation.Serialize(implementation.GetP1(), implementation.GetP1(), implementation.GetP1(), one, one, one, one)
 	require.NoError(t, err)
 	return proof
 }
@@ -46,7 +48,7 @@ func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 		signature := deserializationTestSignature(t)
 		copy(signature[:bbs.OCTET_POINT_LENGTH], deserializationTestPointBytes(0xc0))
 
-		_, _, err := bbs.OctetsToSignature(signature)
+		_, _, err := implementation.OctetsToSignature(signature)
 		require.Error(t, err)
 	})
 
@@ -54,7 +56,7 @@ func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 		signature := deserializationTestSignature(t)
 		copy(signature[:bbs.OCTET_POINT_LENGTH], deserializationTestPointBytes(0x80))
 
-		_, _, err := bbs.OctetsToSignature(signature)
+		_, _, err := implementation.OctetsToSignature(signature)
 		require.Error(t, err)
 	})
 
@@ -64,7 +66,7 @@ func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 			signature[i] = 0
 		}
 
-		_, _, err := bbs.OctetsToSignature(signature)
+		_, _, err := implementation.OctetsToSignature(signature)
 		require.Error(t, err)
 	})
 
@@ -74,7 +76,7 @@ func TestOctetsToSignatureRejectsInvalidPointAndScalar(t *testing.T) {
 		require.NoError(t, err)
 		copy(signature[bbs.OCTET_POINT_LENGTH:], modulus)
 
-		_, _, err = bbs.OctetsToSignature(signature)
+		_, _, err = implementation.OctetsToSignature(signature)
 		require.Error(t, err)
 	})
 }
@@ -93,7 +95,7 @@ func TestOctetsToProofRejectsInvalidPoints(t *testing.T) {
 				start := i * bbs.OCTET_POINT_LENGTH
 				copy(proof[start:start+bbs.OCTET_POINT_LENGTH], point.data)
 
-				_, err := bbs.OctetsToProof(proof)
+				_, err := implementation.OctetsToProof(proof)
 				require.Error(t, err)
 			})
 		}
@@ -112,7 +114,7 @@ func TestOctetsToProofRejectsInvalidScalars(t *testing.T) {
 				proof[start+j] = 0
 			}
 
-			_, err := bbs.OctetsToProof(proof)
+			_, err := implementation.OctetsToProof(proof)
 			require.Error(t, err)
 		})
 
@@ -121,7 +123,7 @@ func TestOctetsToProofRejectsInvalidScalars(t *testing.T) {
 			start := 3*bbs.OCTET_POINT_LENGTH + i*bbs.OCTET_SCALAR_LENGTH
 			copy(proof[start:start+bbs.OCTET_SCALAR_LENGTH], modulus)
 
-			_, err := bbs.OctetsToProof(proof)
+			_, err := implementation.OctetsToProof(proof)
 			require.Error(t, err)
 		})
 	}

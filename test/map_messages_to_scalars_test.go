@@ -46,7 +46,7 @@ func TestMapMessagesToScalars(t *testing.T) {
 
 	// Use proper api_id for BLS12-381-SHAKE-256 ciphersuite
 	apiID := []byte(bbs.CIPHERSUITE_ID + bbs.H2G_HM2S_ID)
-	scalars, err := bbs.MessagesToScalars(msgBytesSlice, apiID)
+	scalars, err := implementation.MessagesToScalars(msgBytesSlice, apiID)
 	require.NoError(t, err, "MessagesToScalars should not fail")
 	require.Len(t, scalars, len(expectedScalars), "Should return correct number of scalars")
 

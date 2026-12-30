@@ -5,7 +5,6 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	bbs "github.com/crisbon/go-bbs/internal/bbs"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
@@ -37,14 +36,14 @@ func TestKeyGenVectors(t *testing.T) {
 	expectedSK.SetBytes(expectedSKBytes)
 
 	// Generate secret key using the test vectors
-	sk, err := bbs.KeyGen(keyMaterial, keyInfo, nil)
+	sk, err := implementation.KeyGen(keyMaterial, keyInfo, nil)
 	require.NoError(t, err, "KeyGen should not fail")
 
 	// Compare the generated key with the expected key
 	assert.True(t, sk.Equal(&expectedSK), "Generated secret key does not match expected value")
 
 	// Test PK generation
-	pk, err := bbs.SkToPk(sk)
+	pk, err := implementation.SkToPk(sk)
 	require.NoError(t, err, "SkToPk should not fail")
 
 	// Compare the generated public key bytes with expected bytes
