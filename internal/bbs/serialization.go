@@ -37,21 +37,21 @@ func I2OSP(val int, length int) []byte {
 
 // PointToOctetsG1 converts a G1 point to octets using compression
 
-func PointToOctetsG1(p bls12381.G1Affine) []byte {
+func (i *Implementation) PointToOctetsG1(p bls12381.G1Affine) []byte {
 	bytes := p.Bytes()
 	return bytes[:]
 }
 
 // PointToOctetsG2 converts a G2 point to octets using compression
 
-func PointToOctetsG2(p bls12381.G2Affine) []byte {
+func (i *Implementation) PointToOctetsG2(p bls12381.G2Affine) []byte {
 	bytes := p.Bytes()
 	return bytes[:]
 }
 
 // OctetsToPointG1 converts octets to a G1 point
 
-func OctetsToPointG1(bytes []byte) (bls12381.G1Affine, error) {
+func (i *Implementation) OctetsToPointG1(bytes []byte) (bls12381.G1Affine, error) {
 	var point bls12381.G1Affine
 	_, err := point.SetBytes(bytes)
 	return point, err
@@ -59,7 +59,7 @@ func OctetsToPointG1(bytes []byte) (bls12381.G1Affine, error) {
 
 // OctetsToPointG2 converts octets to a G2 point
 
-func OctetsToPointG2(bytes []byte) (bls12381.G2Affine, error) {
+func (i *Implementation) OctetsToPointG2(bytes []byte) (bls12381.G2Affine, error) {
 	var point bls12381.G2Affine
 	_, err := point.SetBytes(bytes)
 	return point, err
@@ -69,9 +69,9 @@ func OctetsToPointG2(bytes []byte) (bls12381.G2Affine, error) {
 // validates it and returns the corresponding point in G2.
 // Implements Section 4.7.6 of the BBS specification.
 
-func OctetsToPublicKey(pk []byte) (bls12381.G2Affine, error) {
+func (i *Implementation) OctetsToPublicKey(pk []byte) (bls12381.G2Affine, error) {
 	// 1. W = octets_to_point_g2(PK)
-	W, err := OctetsToPointG2(pk)
+	W, err := i.OctetsToPointG2(pk)
 
 	// 2. If W is INVALID, return INVALID
 	if err != nil {
@@ -97,7 +97,7 @@ func OctetsToPublicKey(pk []byte) (bls12381.G2Affine, error) {
 
 // Serialize serializes an array of elements (G1/G2 points, scalars, ASCII strings, or integers) to a single octet string.
 
-func Serialize(inputArray ...interface{}) ([]byte, error) {
+func (i *Implementation) Serialize(inputArray ...interface{}) ([]byte, error) {
 	octetsResult := []byte{}
 	for _, el := range inputArray {
 		switch v := el.(type) {
@@ -105,12 +105,12 @@ func Serialize(inputArray ...interface{}) ([]byte, error) {
 			if !v.IsOnCurve() {
 				return nil, fmt.Errorf("INVALID: G1 point not on curve")
 			}
-			octetsResult = append(octetsResult, PointToOctetsG1(v)...)
+			octetsResult = append(octetsResult, i.PointToOctetsG1(v)...)
 		case bls12381.G2Affine:
 			if !v.IsOnCurve() {
 				return nil, fmt.Errorf("INVALID: G2 point not on curve")
 			}
-			octetsResult = append(octetsResult, PointToOctetsG2(v)...)
+			octetsResult = append(octetsResult, i.PointToOctetsG2(v)...)
 		case fr.Element:
 			// Use the fr.Element's native Bytes() method
 			bytes := v.Bytes() // Should be exactly 32 bytes
@@ -135,20 +135,20 @@ func Serialize(inputArray ...interface{}) ([]byte, error) {
 
 // SignatureToOctets encodes a signature (A, e) to an octet string as per BBS spec 4.7.2
 
-func SignatureToOctets(A bls12381.G1Affine, e fr.Element) ([]byte, error) {
-	return Serialize(A, e)
+func (i *Implementation) SignatureToOctets(A bls12381.G1Affine, e fr.Element) ([]byte, error) {
+	return i.Serialize(A, e)
 }
 
 // OctetsToSignature decodes an octet string to a signature (A, e) as per BBS spec 4.7.3
 
-func OctetsToSignature(signatureOctets []byte) (bls12381.G1Affine, fr.Element, error) {
+func (i *Implementation) OctetsToSignature(signatureOctets []byte) (bls12381.G1Affine, fr.Element, error) {
 	expectedLen := OCTET_POINT_LENGTH + OCTET_SCALAR_LENGTH // 48 + 32 = 80 bytes
 	if len(signatureOctets) != expectedLen {
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: signature octet length")
 	}
 
 	A_octets := signatureOctets[:OCTET_POINT_LENGTH]
-	A, err := OctetsToPointG1(A_octets)
+	A, err := i.OctetsToPointG1(A_octets)
 	if err != nil {
 		return bls12381.G1Affine{}, fr.Element{}, errors.New("INVALID: cannot decode G1 point")
 	}

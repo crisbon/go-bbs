@@ -7,7 +7,7 @@ import (
 	"math/big"
 )
 
-func randomScalar() (fr.Element, error) {
+func (i *Implementation) randomScalar() (fr.Element, error) {
 	var s fr.Element
 
 	b := make([]byte, EXPAND_LEN)

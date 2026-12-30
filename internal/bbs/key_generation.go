@@ -46,7 +46,7 @@ func GenerateRandomKeyMaterial(length int) ([]byte, error) {
 // 4. SK = hash_to_scalar(derive_input, key_dst)
 // 5. if SK is INVALID, return INVALID
 // 6. return SK
-func KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byte) (fr.Element, error) {
+func (i *Implementation) KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byte) (fr.Element, error) {
 	var sk fr.Element
 
 	// Step 1: if length(key_material) < 32, return INVALID
@@ -63,7 +63,7 @@ func KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byte) (fr.Element, erro
 		keyInfo = []byte{}
 	}
 	if keyDst == nil {
-		keyDst = []byte(CIPHERSUITE_ID + H2G_HM2S_ID + KEYGEN_DST_ID)
+		keyDst = append(append([]byte{}, i.ciphersuiteID...), []byte(H2G_HM2S_ID+KEYGEN_DST_ID)...)
 	}
 
 	// Step 3: derive_input = key_material || I2OSP(length(key_info), 2) || key_info
@@ -74,7 +74,7 @@ func KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byte) (fr.Element, erro
 	deriveInput = append(deriveInput, keyInfo...)
 
 	// Step 4: SK = hash_to_scalar(derive_input, key_dst)
-	sk, err := HashToScalarlar(deriveInput, keyDst)
+	sk, err := i.HashToScalar(deriveInput, keyDst)
 	if err != nil {
 		return sk, fmt.Errorf("INVALID: hash_to_scalar failed: %w", err)
 	}
@@ -94,7 +94,7 @@ func KeyGen(keyMaterial []byte, keyInfo []byte, keyDst []byte) (fr.Element, erro
 //
 // 1. W = SK * BP2
 // 2. return point_to_octets_g2(W)
-func SkToPk(sk fr.Element) ([]byte, error) {
+func (i *Implementation) SkToPk(sk fr.Element) ([]byte, error) {
 	if sk.IsZero() {
 		return nil, errors.New("INVALID: secret key cannot be zero")
 	}
@@ -108,5 +108,5 @@ func SkToPk(sk fr.Element) ([]byte, error) {
 		return nil, errors.New("INVALID: public key cannot be identity")
 	}
 
-	return PointToOctetsG2(pk), nil
+	return i.PointToOctetsG2(pk), nil
 }

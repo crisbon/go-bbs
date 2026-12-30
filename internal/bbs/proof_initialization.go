@@ -3,12 +3,13 @@ package bbs
 import (
 	"errors"
 	"fmt"
+	"math/big"
+
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	"math/big"
 )
 
-func ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, header []byte, messages []fr.Element, disclosedIndexes []int, apiID []byte) (*ProofInitRes, error) {
+func (i *Implementation) ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, header []byte, messages []fr.Element, disclosedIndexes []int, apiID []byte) (*ProofInitRes, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -95,7 +96,7 @@ func ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, 
 	}
 
 	// Step 1: random_scalars = calculate_random_scalars(5+U)
-	randomScalars, err := calculateRandomScalars(5 + U)
+	randomScalars, err := i.calculateRandomScalars(5 + U)
 	if err != nil {
 		return nil, err
 	}
@@ -108,21 +109,21 @@ func ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, 
 	mTildes := randomScalars[5:]
 
 	// Step 3: domain = calculate_domain(PK, generators, header, api_id)
-	domain, err := CalculateDomain(pkBytes, generators, header, apiID)
+	domain, err := i.CalculateDomain(pkBytes, generators, header, apiID)
 	if err != nil {
 		return nil, err
 	}
 
 	// Step 4: B = multi_exponentiation_g1((P1, ...generators), (1, domain, ...messages))
 	bPoints := make([]bls12381.G1Affine, 0, L+2)
-	bPoints = append(bPoints, GetP1())
+	bPoints = append(bPoints, i.GetP1())
 	bPoints = append(bPoints, generators...)
 	bScalars := make([]fr.Element, 0, L+2)
 	var one fr.Element
 	one.SetOne()
 	bScalars = append(bScalars, one, domain)
 	bScalars = append(bScalars, messages...)
-	BAffine, err := MultiExponentiationG1(bPoints, bScalars)
+	BAffine, err := i.MultiExponentiationG1(bPoints, bScalars)
 	if err != nil {
 		return nil, err
 	}
@@ -147,7 +148,7 @@ func ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, 
 	// Step 7: Bbar = multi_exponentiation_g1((D, Abar), (r1, -e))
 	var negE fr.Element
 	negE.Neg(&e)
-	BbarAffine, err := MultiExponentiationG1(
+	BbarAffine, err := i.MultiExponentiationG1(
 		[]bls12381.G1Affine{DAffine, AbarAffine},
 		[]fr.Element{r1, negE},
 	)
@@ -156,7 +157,7 @@ func ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, 
 	}
 
 	// Step 8: T1 = multi_exponentiation_g1((Abar, D), (e~, r1~))
-	T1Affine, err := MultiExponentiationG1(
+	T1Affine, err := i.MultiExponentiationG1(
 		[]bls12381.G1Affine{AbarAffine, DAffine},
 		[]fr.Element{eTilde, r1Tilde},
 	)
@@ -171,7 +172,7 @@ func ProofInit(pkBytes []byte, signature []any, generators []bls12381.G1Affine, 
 	t2Scalars := make([]fr.Element, 0, U+1)
 	t2Scalars = append(t2Scalars, r3Tilde)
 	t2Scalars = append(t2Scalars, mTildes...)
-	T2Affine, err := MultiExponentiationG1(t2Points, t2Scalars)
+	T2Affine, err := i.MultiExponentiationG1(t2Points, t2Scalars)
 	if err != nil {
 		return nil, err
 	}

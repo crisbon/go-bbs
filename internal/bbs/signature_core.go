@@ -2,12 +2,13 @@ package bbs
 
 import (
 	"errors"
+	"math/big"
+
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
-	"math/big"
 )
 
-func CoreSign(sk fr.Element, pkBytes []byte, generators []bls12381.G1Affine, header []byte, messages []fr.Element, apiID []byte) ([]byte, error) {
+func (i *Implementation) CoreSign(sk fr.Element, pkBytes []byte, generators []bls12381.G1Affine, header []byte, messages []fr.Element, apiID []byte) ([]byte, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -30,7 +31,7 @@ func CoreSign(sk fr.Element, pkBytes []byte, generators []bls12381.G1Affine, hea
 	}
 
 	// Step 1: domain = calculate_domain(PK, generators, header, api_id)
-	domain, err := CalculateDomain(pkBytes, generators, header, apiID)
+	domain, err := i.CalculateDomain(pkBytes, generators, header, apiID)
 	if err != nil {
 		return nil, err
 	}
@@ -43,21 +44,21 @@ func CoreSign(sk fr.Element, pkBytes []byte, generators []bls12381.G1Affine, hea
 	}
 	serializeInputs = append(serializeInputs, domain)
 
-	ser, err := Serialize(serializeInputs...)
+	ser, err := i.Serialize(serializeInputs...)
 	if err != nil {
 		return nil, err
 	}
 
 	// hash_to_scalar_dst = api_id || "H2S_"
-	HashToScalarlarDST := append(apiID, []byte("H2S_")...)
-	e, err := HashToScalarlar(ser, HashToScalarlarDST)
+	HashToScalarlarDST := append(append([]byte{}, i.apiID...), []byte(H2S_ID)...)
+	e, err := i.HashToScalar(ser, HashToScalarlarDST)
 	if err != nil {
 		return nil, err
 	}
 
 	// Step 3: B = P1 + Q_1 * domain + H_1 * msg_1 + ... + H_L * msg_L
 	var B bls12381.G1Jac
-	P1 := GetP1()
+	P1 := i.GetP1()
 	B.FromAffine(&P1)
 
 	// Q_1 * domain
@@ -95,10 +96,10 @@ func CoreSign(sk fr.Element, pkBytes []byte, generators []bls12381.G1Affine, hea
 		return nil, errors.New("INVALID: signature point is identity")
 	}
 
-	return SignatureToOctets(A, e)
+	return i.SignatureToOctets(A, e)
 }
 
-func CoreVerify(pkBytes []byte, signature []byte, generators []bls12381.G1Affine, header []byte, messages []fr.Element, apiID []byte) (bool, error) {
+func (i *Implementation) CoreVerify(pkBytes []byte, signature []byte, generators []bls12381.G1Affine, header []byte, messages []fr.Element, apiID []byte) (bool, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -110,13 +111,13 @@ func CoreVerify(pkBytes []byte, signature []byte, generators []bls12381.G1Affine
 	}
 
 	// Deserialization steps 1-3: signature_result = octets_to_signature(signature)
-	A, e, err := OctetsToSignature(signature)
+	A, e, err := i.OctetsToSignature(signature)
 	if err != nil {
 		return false, err // signature_result is INVALID
 	}
 
 	// Deserialization steps 4-5: W = octets_to_pubkey(PK)
-	W, err := OctetsToPublicKey(pkBytes)
+	W, err := i.OctetsToPublicKey(pkBytes)
 	if err != nil {
 		return false, err // W is INVALID
 	}
@@ -128,14 +129,14 @@ func CoreVerify(pkBytes []byte, signature []byte, generators []bls12381.G1Affine
 	}
 
 	// Step 1: domain = calculate_domain(PK, generators, header, api_id)
-	domain, err := CalculateDomain(pkBytes, generators, header, apiID)
+	domain, err := i.CalculateDomain(pkBytes, generators, header, apiID)
 	if err != nil {
 		return false, err
 	}
 
 	// Step 2: B = multi_exponentiation_g1((P1, ...generators), (1, domain, ...messages))
 	bPoints := make([]bls12381.G1Affine, 0, L+2)
-	bPoints = append(bPoints, GetP1())
+	bPoints = append(bPoints, i.GetP1())
 	bPoints = append(bPoints, generators...)
 
 	bScalars := make([]fr.Element, 0, L+2)
@@ -144,7 +145,7 @@ func CoreVerify(pkBytes []byte, signature []byte, generators []bls12381.G1Affine
 	bScalars = append(bScalars, one, domain)
 	bScalars = append(bScalars, messages...)
 
-	BAffine, err := MultiExponentiationG1(bPoints, bScalars)
+	BAffine, err := i.MultiExponentiationG1(bPoints, bScalars)
 	if err != nil {
 		return false, err
 	}

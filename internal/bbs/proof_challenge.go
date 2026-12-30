@@ -4,7 +4,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
-func ProofChallengeCalculate(initRes *ProofInitRes, ph []byte, apiID []byte) (fr.Element, error) {
+func (i *Implementation) ProofChallengeCalculate(initRes *ProofInitRes, ph []byte, apiID []byte) (fr.Element, error) {
 	if ph == nil {
 		ph = []byte{}
 	}
@@ -37,7 +37,7 @@ func ProofChallengeCalculate(initRes *ProofInitRes, ph []byte, apiID []byte) (fr
 	cArr = append(cArr, Abar, Bbar, D, T1, T2, domain)
 
 	// Step 2: c_octs = serialize(c_arr) || I2OSP(length(ph), 8) || ph
-	cOcts, err := Serialize(cArr...)
+	cOcts, err := i.Serialize(cArr...)
 	if err != nil {
 		return challenge, err
 	}
@@ -47,10 +47,10 @@ func ProofChallengeCalculate(initRes *ProofInitRes, ph []byte, apiID []byte) (fr
 	cOcts = append(cOcts, ph...)
 
 	// Step 3: hash_to_scalar_dst = api_id || "H2S_"
-	HashToScalarlarDST := append(apiID, []byte(H2S_ID)...)
+	HashToScalarlarDST := append(append([]byte{}, apiID...), []byte(H2S_ID)...)
 
 	// Step 3: return hash_to_scalar(c_octs, hash_to_scalar_dst)
-	challenge, err = HashToScalarlar(cOcts, HashToScalarlarDST)
+	challenge, err = i.HashToScalar(cOcts, HashToScalarlarDST)
 	if err != nil {
 		return challenge, err
 	}

@@ -3,11 +3,12 @@ package bbs
 import (
 	"errors"
 	"fmt"
+
 	bls12381 "github.com/consensys/gnark-crypto/ecc/bls12-381"
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
-func CalculateDomain(pk []byte, generators []bls12381.G1Affine, header []byte, apiID []byte) (fr.Element, error) {
+func (i *Implementation) CalculateDomain(pk []byte, generators []bls12381.G1Affine, header []byte, apiID []byte) (fr.Element, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -38,7 +39,7 @@ func CalculateDomain(pk []byte, generators []bls12381.G1Affine, header []byte, a
 	}
 
 	// Step 2: dom_octs = serialize(dom_array) || api_id
-	domOcts, err := Serialize(domArray...)
+	domOcts, err := i.Serialize(domArray...)
 	if err != nil {
 		return fr.Element{}, err
 	}
@@ -51,10 +52,10 @@ func CalculateDomain(pk []byte, generators []bls12381.G1Affine, header []byte, a
 	domInput = append(domInput, header...)
 
 	// Step 4: hash_to_scalar_dst = api_id || "H2S_"
-	HashToScalarlarDST := append(apiID, []byte("H2S_")...)
+	HashToScalarlarDST := append(append([]byte{}, apiID...), []byte(H2S_ID)...)
 
 	// Step 5: return hash_to_scalar(dom_input, hash_to_scalar_dst)
-	return HashToScalarlar(domInput, HashToScalarlarDST)
+	return i.HashToScalar(domInput, HashToScalarlarDST)
 }
 
 // ================================================================

@@ -5,7 +5,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
-func ProofFinalize(initRes *ProofInitRes, challenge fr.Element) ([]byte, error) {
+func (i *Implementation) ProofFinalize(initRes *ProofInitRes, challenge fr.Element) ([]byte, error) {
 	if err := ValidateInitRes(initRes); err != nil {
 		return nil, err
 	}
@@ -62,7 +62,7 @@ func ProofFinalize(initRes *ProofInitRes, challenge fr.Element) ([]byte, error) 
 	proof = append(proof, challenge)
 
 	// Step 7: return proof_to_octets(proof)
-	return ProofToOctets(proof)
+	return i.ProofToOctets(proof)
 }
 
 // calculateRandomScalars generates the requested number of pseudo-random scalars. See BBS spec section 4.2.1

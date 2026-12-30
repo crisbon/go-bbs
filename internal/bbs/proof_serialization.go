@@ -7,16 +7,16 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
-func ProofToOctets(proof []any) ([]byte, error) {
+func (i *Implementation) ProofToOctets(proof []any) ([]byte, error) {
 	if len(proof) < 7 {
 		return nil, errors.New("INVALID: proof format")
 	}
 
 	// Extract components: (Abar, Bbar, D, e^, r1^, r3^, (m^_1, ..., m^_U), challenge)
-	return Serialize(proof...)
+	return i.Serialize(proof...)
 }
 
-func OctetsToProof(proofOctets []byte) ([]interface{}, error) {
+func (i *Implementation) OctetsToProof(proofOctets []byte) ([]interface{}, error) {
 	// Minimum length: 3 points + 4 scalars
 	minLen := 3*OCTET_POINT_LENGTH + 4*OCTET_SCALAR_LENGTH
 	if len(proofOctets) < minLen {
@@ -34,17 +34,17 @@ func OctetsToProof(proofOctets []byte) ([]interface{}, error) {
 	offset := 0
 
 	// Extract 3 G1 points: Abar, Bbar, D
-	for i := 0; i < 3; i++ {
+	for j := 0; j < 3; j++ {
 		pointBytes := proofOctets[offset : offset+OCTET_POINT_LENGTH]
-		point, err := OctetsToPointG1(pointBytes)
+		point, err := i.OctetsToPointG1(pointBytes)
 		if err != nil {
-			return nil, fmt.Errorf("INVALID: failed to deserialize point %d: %w", i, err)
+			return nil, fmt.Errorf("INVALID: failed to deserialize point %d: %w", j, err)
 		}
 		if point.IsInfinity() {
-			return nil, fmt.Errorf("INVALID: proof point %d is identity", i)
+			return nil, fmt.Errorf("INVALID: proof point %d is identity", j)
 		}
 		if !point.IsInSubGroup() {
-			return nil, fmt.Errorf("INVALID: proof point %d not in correct subgroup", i)
+			return nil, fmt.Errorf("INVALID: proof point %d not in correct subgroup", j)
 		}
 		proof = append(proof, point)
 		offset += OCTET_POINT_LENGTH

@@ -7,7 +7,7 @@ import (
 	"math"
 )
 
-func MessagesToScalars(messages [][]byte, apiID []byte) ([]fr.Element, error) {
+func (i *Implementation) MessagesToScalars(messages [][]byte, apiID []byte) ([]fr.Element, error) {
 	if apiID == nil {
 		apiID = []byte{}
 	}
@@ -19,13 +19,13 @@ func MessagesToScalars(messages [][]byte, apiID []byte) ([]fr.Element, error) {
 	dst := append(apiID, []byte(MAP_MSG_TO_SCALAR_AS_HASH_ID)...)
 	scalars := make([]fr.Element, len(messages))
 
-	for i, msg := range messages {
+	for index, msg := range messages {
 		msgCopy := append([]byte{}, msg...)
-		scalar, err := HashToScalarlar(msgCopy, dst)
+		scalar, err := i.HashToScalar(msgCopy, dst)
 		if err != nil {
-			return nil, fmt.Errorf("INVALID: hash_to_scalar failed for message %d: %w", i, err)
+			return nil, fmt.Errorf("INVALID: hash_to_scalar failed for message %d: %w", index, err)
 		}
-		scalars[i] = scalar
+		scalars[index] = scalar
 	}
 
 	return scalars, nil

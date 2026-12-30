@@ -6,7 +6,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
-func CoreProofGen(pkBytes []byte, signature []byte, generators []bls12381.G1Affine, header []byte, ph []byte, messages []fr.Element, disclosedIndexes []int, apiID []byte) ([]byte, error) {
+func (i *Implementation) CoreProofGen(pkBytes []byte, signature []byte, generators []bls12381.G1Affine, header []byte, ph []byte, messages []fr.Element, disclosedIndexes []int, apiID []byte) ([]byte, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -23,12 +23,12 @@ func CoreProofGen(pkBytes []byte, signature []byte, generators []bls12381.G1Affi
 		apiID = []byte{}
 	}
 
-	A, e, err := OctetsToSignature(signature)
+	A, e, err := i.OctetsToSignature(signature)
 	if err != nil {
 		return nil, err
 	}
 
-	initRes, err := ProofInit(pkBytes, []any{A, e}, generators, header, messages, disclosedIndexes, apiID)
+	initRes, err := i.ProofInit(pkBytes, []any{A, e}, generators, header, messages, disclosedIndexes, apiID)
 	if err != nil {
 		return nil, err
 	}
@@ -37,12 +37,12 @@ func CoreProofGen(pkBytes []byte, signature []byte, generators []bls12381.G1Affi
 		return nil, err
 	}
 
-	challenge, err := ProofChallengeCalculate(initRes, ph, apiID)
+	challenge, err := i.ProofChallengeCalculate(initRes, ph, apiID)
 	if err != nil {
 		return nil, err
 	}
 
-	proof, err := ProofFinalize(initRes, challenge)
+	proof, err := i.ProofFinalize(initRes, challenge)
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,7 @@ func CoreProofGen(pkBytes []byte, signature []byte, generators []bls12381.G1Affi
 
 // ProofInit initializes the proof generation. See BBS spec section 3.7.2
 
-func CoreProofVerify(pkBytes []byte, proof []byte, generators []bls12381.G1Affine, header []byte, ph []byte, disclosedMessages []fr.Element, disclosedIndexes []int, apiID []byte) (bool, error) {
+func (i *Implementation) CoreProofVerify(pkBytes []byte, proof []byte, generators []bls12381.G1Affine, header []byte, ph []byte, disclosedMessages []fr.Element, disclosedIndexes []int, apiID []byte) (bool, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -69,22 +69,22 @@ func CoreProofVerify(pkBytes []byte, proof []byte, generators []bls12381.G1Affin
 		apiID = []byte{}
 	}
 
-	proofResult, err := OctetsToProof(proof)
+	proofResult, err := i.OctetsToProof(proof)
 	if err != nil {
 		return false, err
 	}
 
-	W, err := OctetsToPublicKey(pkBytes)
+	W, err := i.OctetsToPublicKey(pkBytes)
 	if err != nil {
 		return false, err
 	}
 
-	initRes, err := ProofVerifyInit(pkBytes, proofResult, generators, header, disclosedMessages, disclosedIndexes, apiID)
+	initRes, err := i.ProofVerifyInit(pkBytes, proofResult, generators, header, disclosedMessages, disclosedIndexes, apiID)
 	if err != nil {
 		return false, err
 	}
 
-	challenge, err := ProofChallengeCalculate(initRes, ph, apiID)
+	challenge, err := i.ProofChallengeCalculate(initRes, ph, apiID)
 	if err != nil {
 		return false, err
 	}
@@ -107,7 +107,7 @@ func CoreProofVerify(pkBytes []byte, proof []byte, generators []bls12381.G1Affin
 	}
 
 	// This checks e(Abar, W) = e(Bbar, BP2) where BP2 = -P2
-	valid, err := verifyPairing(Abar, W, Bbar)
+	valid, err := i.verifyPairing(Abar, W, Bbar)
 	if err != nil {
 		return false, err
 	}
@@ -120,7 +120,7 @@ func CoreProofVerify(pkBytes []byte, proof []byte, generators []bls12381.G1Affin
 
 // ProofVerifyInit initializes the proof verification. See BBS spec section 3.7.4
 
-func verifyPairing(Abar bls12381.G1Affine, W bls12381.G2Affine, Bbar bls12381.G1Affine) (bool, error) {
+func (i *Implementation) verifyPairing(Abar bls12381.G1Affine, W bls12381.G2Affine, Bbar bls12381.G1Affine) (bool, error) {
 	// Calculate -P2
 	var negP2 bls12381.G2Affine
 	negP2.Neg(&g2Aff)

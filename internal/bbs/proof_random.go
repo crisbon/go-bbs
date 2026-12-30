@@ -5,7 +5,7 @@ import (
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
 )
 
-func calculateRandomScalars(count int) ([]fr.Element, error) {
+func (i *Implementation) calculateRandomScalars(count int) ([]fr.Element, error) {
 	if count < 0 {
 		return nil, errors.New("INVALID: negative count")
 	}
@@ -14,12 +14,12 @@ func calculateRandomScalars(count int) ([]fr.Element, error) {
 	}
 
 	scalars := make([]fr.Element, count)
-	for i := range count {
-		scalar, err := randomScalar()
+	for j := range count {
+		scalar, err := i.randomScalar()
 		if err != nil {
 			return nil, err
 		}
-		scalars[i] = scalar
+		scalars[j] = scalar
 	}
 
 	return scalars, nil

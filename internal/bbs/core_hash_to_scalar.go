@@ -6,7 +6,7 @@ import (
 	"golang.org/x/crypto/sha3"
 )
 
-func ExpandMessageXOF(msg []byte, dst []byte, lenInBytes int) []byte {
+func (i *Implementation) ExpandMessageXOF(msg []byte, dst []byte, lenInBytes int) []byte {
 	shake := sha3.NewShake256()
 
 	// Construct DST_prime = DST || I2OSP(len(DST), 1)
@@ -37,11 +37,11 @@ func ExpandMessageXOF(msg []byte, dst []byte, lenInBytes int) []byte {
 // 3. if scalar == 0, return INVALID
 // 4. return scalar
 
-func mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, error) {
+func (i *Implementation) mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, error) {
 	var scalar fr.Element
 
 	// 1. uniform_bytes = expand_message(msg, dst, expand_len)
-	uniformBytes := ExpandMessageXOF(msg, dst, EXPAND_LEN)
+	uniformBytes := i.ExpandMessageXOF(msg, dst, EXPAND_LEN)
 
 	// 2. scalar = OS2IP(uniform_bytes) mod r
 	// SetBytes interprets uniformBytes as big-endian integer and reduces mod r
@@ -59,11 +59,11 @@ func mapToScalarAsHash(msg []byte, dst []byte) (fr.Element, error) {
 // HashToScalarlar implements hash_to_scalar using map_to_scalar_as_hash
 // as specified in Section 6.2.1 (map_to_scalar: map_to_scalar_as_hash)
 
-func HashToScalarlar(msg []byte, dst []byte) (fr.Element, error) {
+func (i *Implementation) HashToScalar(msg []byte, dst []byte) (fr.Element, error) {
 	if dst == nil {
-		dst = []byte(CIPHERSUITE_ID + "H2S_")
+		dst = append(append([]byte{}, i.ciphersuiteID...), []byte(H2S_ID)...)
 	}
-	return mapToScalarAsHash(msg, dst)
+	return i.mapToScalarAsHash(msg, dst)
 }
 
 // MessagesToScalars maps a list of input messages as octet strings

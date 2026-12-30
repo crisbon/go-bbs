@@ -5,7 +5,7 @@ import (
 	"fmt"
 )
 
-func ProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, messages [][]byte, disclosedIndexes []int) ([]byte, error) {
+func (i *Implementation) ProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, messages [][]byte, disclosedIndexes []int) ([]byte, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -27,22 +27,22 @@ func ProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, messag
 		return nil, errors.New("INVALID: signature length")
 	}
 
-	apiID := []byte(CIPHERSUITE_ID + H2G_HM2S_ID)
+	apiID := i.apiID
 
 	// Step 1: message_scalars = messages_to_scalars(messages, api_id)
-	messageScalars, err := MessagesToScalars(messages, apiID)
+	messageScalars, err := i.MessagesToScalars(messages, apiID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to convert messages to scalars: %w", err)
 	}
 
 	// Step 2: generators = create_generators(length(messages) + 1, api_id)
-	generators, err := CreateGenerators(uint64(len(messages))+1, apiID)
+	generators, err := i.CreateGenerators(uint64(len(messages))+1, apiID)
 	if err != nil {
 		return nil, err
 	}
 
 	// Step 3: proof = CoreProofGen(PK, signature, generators, header, ph, message_scalars, disclosed_indexes, api_id)
-	proof, err := CoreProofGen(pkBytes, signature, generators, header, ph, messageScalars, disclosedIndexes, apiID)
+	proof, err := i.CoreProofGen(pkBytes, signature, generators, header, ph, messageScalars, disclosedIndexes, apiID)
 	if err != nil {
 		return nil, err
 	}
@@ -52,7 +52,7 @@ func ProofGen(pkBytes []byte, signature []byte, header []byte, ph []byte, messag
 
 // CoreProofGen computes a zero-knowledge proof-of-knowledge of a signature. See BBS spec section 3.6.3
 
-func ProofVerify(pkBytes []byte, proof []byte, header []byte, ph []byte, disclosedMessages [][]byte, disclosedIndexes []int) (bool, error) {
+func (i *Implementation) ProofVerify(pkBytes []byte, proof []byte, header []byte, ph []byte, disclosedMessages [][]byte, disclosedIndexes []int) (bool, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -66,7 +66,7 @@ func ProofVerify(pkBytes []byte, proof []byte, header []byte, ph []byte, disclos
 		disclosedIndexes = []int{}
 	}
 
-	apiID := []byte(CIPHERSUITE_ID + H2G_HM2S_ID)
+	apiID := i.apiID
 
 	proofLenFloor := 3*OCTET_POINT_LENGTH + 4*OCTET_SCALAR_LENGTH
 	if len(proof) < proofLenFloor {
@@ -75,19 +75,19 @@ func ProofVerify(pkBytes []byte, proof []byte, header []byte, ph []byte, disclos
 	U := (len(proof) - proofLenFloor) / OCTET_SCALAR_LENGTH
 	R := len(disclosedIndexes)
 
-	messageScalars, err := MessagesToScalars(disclosedMessages, apiID)
+	messageScalars, err := i.MessagesToScalars(disclosedMessages, apiID)
 	if err != nil {
 		return false, fmt.Errorf("failed to convert messages to scalars: %w", err)
 	}
 
 	// Step 2: generators = create_generators(U + R + 1, api_id)
-	generators, err := CreateGenerators(uint64(U+R+1), apiID)
+	generators, err := i.CreateGenerators(uint64(U+R+1), apiID)
 	if err != nil {
 		return false, err
 	}
 
 	// Step 3: result = CoreProofVerify(PK, proof, generators, header, ph, message_scalars, disclosed_indexes, api_id)
-	valid, err := CoreProofVerify(pkBytes, proof, generators, header, ph, messageScalars, disclosedIndexes, apiID)
+	valid, err := i.CoreProofVerify(pkBytes, proof, generators, header, ph, messageScalars, disclosedIndexes, apiID)
 	if err != nil {
 		return false, err
 	}

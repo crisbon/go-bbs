@@ -8,7 +8,7 @@ import (
 	"math/big"
 )
 
-func ProofVerifyInit(pkBytes []byte, proof []interface{}, generators []bls12381.G1Affine, header []byte, disclosedMessages []fr.Element, disclosedIndexes []int, apiID []byte) (*ProofInitRes, error) {
+func (i *Implementation) ProofVerifyInit(pkBytes []byte, proof []interface{}, generators []bls12381.G1Affine, header []byte, disclosedMessages []fr.Element, disclosedIndexes []int, apiID []byte) (*ProofInitRes, error) {
 	if header == nil {
 		header = []byte{}
 	}
@@ -88,7 +88,7 @@ func ProofVerifyInit(pkBytes []byte, proof []interface{}, generators []bls12381.
 	}
 
 	// Step 1: domain = calculate_domain(PK, generators, header, api_id)
-	domain, err := CalculateDomain(pkBytes, generators, header, apiID)
+	domain, err := i.CalculateDomain(pkBytes, generators, header, apiID)
 	if err != nil {
 		return nil, err
 	}
@@ -118,7 +118,7 @@ func ProofVerifyInit(pkBytes []byte, proof []interface{}, generators []bls12381.
 
 	// Bv = P1 + Q_1 * domain + H_i1 * msg_i1 + ... + H_iR * msg_iR
 	var Bv bls12381.G1Jac
-	P1 := GetP1()
+	P1 := i.GetP1()
 	Bv.FromAffine(&P1)
 
 	// Q_1 * domain
