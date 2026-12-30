@@ -1,6 +1,6 @@
 # go-bbs
 
-A Go implementation of the BBS signature scheme and selective-disclosure proofs for IRTF CFRG draft-15.
+A Go implementation of the BBS Signature Scheme, IRTF CFRG draft-15.
 
 `go-bbs` is an importable Go library for signing an ordered list of messages with one BBS signature. A holder can use that signature to produce a zero-knowledge proof that selectively discloses only chosen messages.
 
