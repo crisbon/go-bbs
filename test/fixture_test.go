@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/consensys/gnark-crypto/ecc/bls12-381/fr"
+	"github.com/crisbon/go-bbs/pkg/bbs"
 	"github.com/stretchr/testify/require"
 )
 
@@ -86,6 +87,7 @@ func fixtureFiles(t *testing.T, pattern string) []string {
 }
 
 func TestDraft15SHAKE256SignatureFixtures(t *testing.T) {
+	implementation := bbs.NewBBS()
 	for _, path := range fixtureFiles(t, "signature/*.json") {
 		fixture := readFixture[signatureFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
@@ -119,6 +121,7 @@ func (f signatureFixture) SignerKeyPairOrPublicKey() string {
 }
 
 func TestDraft15SHAKE256ProofFixtures(t *testing.T) {
+	implementation := bbs.NewBBS()
 	for _, path := range fixtureFiles(t, "proof/*.json") {
 		fixture := readFixture[proofFixture](t, path)
 		t.Run(filepath.Base(path)+"/"+fixture.CaseName, func(t *testing.T) {
