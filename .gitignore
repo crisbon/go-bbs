@@ -3,6 +3,11 @@
 !/.gitignore
 !/README.md
 !/LICENSE
+!/.release-please-manifest.json
+!/release-please-config.json
+
+!/.github/
+!/.github/**
 
 !/test/
 !/test/**
