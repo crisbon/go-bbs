@@ -6,9 +6,7 @@
   "packages": {
     ".": {
       "package-name": "go-bbs",
-      "component": "go-bbs",
-      "bump-minor-pre-major": true,
-      "bump-patch-for-minor-pre-major": true
+      "component": "go-bbs"
     }
   }
 }
