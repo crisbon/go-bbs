@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.0.0](https://github.com/crisbon/go-bbs/compare/v0.1.0...v1.0.0) (2026-12-31)
+
+
+### Miscellaneous Chores
+
+* bump to v1.0.0 ([70e0e4f](https://github.com/crisbon/go-bbs/commit/70e0e4fd18aea116a2e2dc258a84ff951f7a1fc4))
+
 ## [0.1.0](https://github.com/crisbon/go-bbs/compare/v0.0.1...v0.1.0) (2026-12-31)
 
 
